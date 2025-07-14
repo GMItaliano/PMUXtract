@@ -1,0 +1,1006 @@
+2025-07-06 19:33:29,584 [INFO] Logging initialized.
+2025-07-06 19:33:29,585 [INFO] Log file: /home/goncalo/ML-perf/Interference-Profiler/framework-ml-perf/feature_extraction/results/logs/feature_extraction_2025-07-06_19-33-29.log
+2025-07-06 19:33:29,585 [INFO] Current working directory: /home/goncalo/ML-perf/Interference-Profiler
+2025-07-06 19:33:31,244 [INFO] [FE] Processing mibench/linux_ps_1000_s_10000/qsort_small_en-perf with cache_w-C3-W256K...
+2025-07-06 19:33:31,245 [INFO] [REMOVED] Event: sw_incr, due to being 0
+2025-07-06 19:33:31,274 [INFO] [REMOVED] Event: cid_write_retired, due to being 0
+2025-07-06 19:33:31,293 [INFO] [REMOVED] Event: memory_error, due to being 0
+2025-07-06 19:33:31,294 [INFO] [REMOVED] Event: chain, due to being 0
+2025-07-06 19:33:31,303 [INFO] [REMOVED] Event: exc_fiq, due to being 0
+2025-07-06 19:33:31,313 [INFO] [REMOVED] Event: pre_dec_error, due to being 0
+2025-07-06 19:33:31,315 [INFO] [REMOVED] Event: scu_dsnoop_cpu, due to being 0
+2025-07-06 19:33:31,322 [INFO] [REMOVED] Event: l1i_mem_error, due to being 0
+2025-07-06 19:33:31,322 [INFO] [REMOVED] Event: l1d_mem_error, due to being 0
+2025-07-06 19:33:31,322 [INFO] [REMOVED] Event: tlb_mem_error, due to being 0
+2025-07-06 19:33:31,326 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev3, due to being 0
+2025-07-06 19:33:31,328 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev5, due to being 0
+2025-07-06 19:33:31,329 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev6, due to being 0
+2025-07-06 19:33:31,329 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev7, due to being 0
+2025-07-06 19:33:31,329 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev8, due to being 0
+2025-07-06 19:33:31,330 [INFO] [FE] Processing mibench/linux_ps_1000_s_10000/qsort_small_en-perf with cache_w-C3-W1M...
+2025-07-06 19:33:31,331 [INFO] [REMOVED] Event: sw_incr, due to being 0
+2025-07-06 19:33:31,348 [INFO] [REMOVED] Event: cid_write_retired, due to being 0
+2025-07-06 19:33:31,380 [INFO] [REMOVED] Event: memory_error, due to being 0
+2025-07-06 19:33:31,383 [INFO] [REMOVED] Event: chain, due to being 0
+2025-07-06 19:33:31,393 [INFO] [REMOVED] Event: exc_fiq, due to being 0
+2025-07-06 19:33:31,409 [INFO] [REMOVED] Event: pre_dec_error, due to being 0
+2025-07-06 19:33:31,411 [INFO] [REMOVED] Event: scu_dsnoop_cpu, due to being 0
+2025-07-06 19:33:31,422 [INFO] [REMOVED] Event: l1i_mem_error, due to being 0
+2025-07-06 19:33:31,422 [INFO] [REMOVED] Event: l1d_mem_error, due to being 0
+2025-07-06 19:33:31,422 [INFO] [REMOVED] Event: tlb_mem_error, due to being 0
+2025-07-06 19:33:31,429 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev3, due to being 0
+2025-07-06 19:33:31,433 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev5, due to being 0
+2025-07-06 19:33:31,433 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev6, due to being 0
+2025-07-06 19:33:31,433 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev7, due to being 0
+2025-07-06 19:33:31,434 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev8, due to being 0
+2025-07-06 19:33:31,434 [INFO] [FE] Processing mibench/linux_ps_1000_s_10000/qsort_small_en-perf with cache_w-C3-W512K...
+2025-07-06 19:33:31,436 [INFO] [REMOVED] Event: sw_incr, due to being 0
+2025-07-06 19:33:31,457 [INFO] [REMOVED] Event: cid_write_retired, due to being 0
+2025-07-06 19:33:31,492 [INFO] [REMOVED] Event: memory_error, due to being 0
+2025-07-06 19:33:31,494 [INFO] [REMOVED] Event: chain, due to being 0
+2025-07-06 19:33:31,502 [INFO] [REMOVED] Event: exc_fiq, due to being 0
+2025-07-06 19:33:31,514 [INFO] [REMOVED] Event: pre_dec_error, due to being 0
+2025-07-06 19:33:31,516 [INFO] [REMOVED] Event: scu_dsnoop_cpu, due to being 0
+2025-07-06 19:33:31,525 [INFO] [REMOVED] Event: l1i_mem_error, due to being 0
+2025-07-06 19:33:31,525 [INFO] [REMOVED] Event: l1d_mem_error, due to being 0
+2025-07-06 19:33:31,525 [INFO] [REMOVED] Event: tlb_mem_error, due to being 0
+2025-07-06 19:33:31,531 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev3, due to being 0
+2025-07-06 19:33:31,533 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev5, due to being 0
+2025-07-06 19:33:31,534 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev6, due to being 0
+2025-07-06 19:33:31,534 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev7, due to being 0
+2025-07-06 19:33:31,534 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev8, due to being 0
+2025-07-06 19:33:31,535 [INFO] [FE] Processing mibench/linux_ps_1000_s_10000/qsort_small_en-perf with solo...
+2025-07-06 19:33:31,535 [INFO] [REMOVED] Event: sw_incr, due to being 0
+2025-07-06 19:33:31,554 [INFO] [REMOVED] Event: cid_write_retired, due to being 0
+2025-07-06 19:33:31,579 [INFO] [REMOVED] Event: memory_error, due to being 0
+2025-07-06 19:33:31,581 [INFO] [REMOVED] Event: chain, due to being 0
+2025-07-06 19:33:31,591 [INFO] [REMOVED] Event: exc_fiq, due to being 0
+2025-07-06 19:33:31,602 [INFO] [REMOVED] Event: pre_dec_error, due to being 0
+2025-07-06 19:33:31,605 [INFO] [REMOVED] Event: scu_dsnoop_cpu, due to being 0
+2025-07-06 19:33:31,612 [INFO] [REMOVED] Event: l1i_mem_error, due to being 0
+2025-07-06 19:33:31,613 [INFO] [REMOVED] Event: l1d_mem_error, due to being 0
+2025-07-06 19:33:31,613 [INFO] [REMOVED] Event: tlb_mem_error, due to being 0
+2025-07-06 19:33:31,619 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev3, due to being 0
+2025-07-06 19:33:31,622 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev5, due to being 0
+2025-07-06 19:33:31,622 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev6, due to being 0
+2025-07-06 19:33:31,622 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev7, due to being 0
+2025-07-06 19:33:31,622 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev8, due to being 0
+2025-07-06 19:33:31,623 [INFO] [FE] Processing mibench/linux_ps_100_s_100000/qsort_small_en-perf with cache_w-C3-W256K...
+2025-07-06 19:33:31,624 [INFO] [REMOVED] Event: sw_incr, due to being 0
+2025-07-06 19:33:31,684 [INFO] [REMOVED] Event: cid_write_retired, due to being 0
+2025-07-06 19:33:31,758 [INFO] [REMOVED] Event: memory_error, due to being 0
+2025-07-06 19:33:31,765 [INFO] [REMOVED] Event: chain, due to being 0
+2025-07-06 19:33:31,796 [INFO] [REMOVED] Event: exc_fiq, due to being 0
+2025-07-06 19:33:31,831 [INFO] [REMOVED] Event: pre_dec_error, due to being 0
+2025-07-06 19:33:31,838 [INFO] [REMOVED] Event: scu_dsnoop_cpu, due to being 0
+2025-07-06 19:33:31,865 [INFO] [REMOVED] Event: l1i_mem_error, due to being 0
+2025-07-06 19:33:31,865 [INFO] [REMOVED] Event: l1d_mem_error, due to being 0
+2025-07-06 19:33:31,866 [INFO] [REMOVED] Event: tlb_mem_error, due to being 0
+2025-07-06 19:33:31,882 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev3, due to being 0
+2025-07-06 19:33:31,890 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev5, due to being 0
+2025-07-06 19:33:31,891 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev6, due to being 0
+2025-07-06 19:33:31,891 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev7, due to being 0
+2025-07-06 19:33:31,891 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev8, due to being 0
+2025-07-06 19:33:31,892 [INFO] [FE] Processing mibench/linux_ps_100_s_100000/qsort_small_en-perf with cache_w-C3-W1M...
+2025-07-06 19:33:31,892 [INFO] [REMOVED] Event: sw_incr, due to being 0
+2025-07-06 19:33:31,955 [INFO] [REMOVED] Event: cid_write_retired, due to being 0
+2025-07-06 19:33:32,043 [INFO] [REMOVED] Event: memory_error, due to being 0
+2025-07-06 19:33:32,047 [INFO] [REMOVED] Event: chain, due to being 0
+2025-07-06 19:33:32,075 [INFO] [REMOVED] Event: exc_fiq, due to being 0
+2025-07-06 19:33:32,111 [INFO] [REMOVED] Event: pre_dec_error, due to being 0
+2025-07-06 19:33:32,116 [INFO] [REMOVED] Event: scu_dsnoop_cpu, due to being 0
+2025-07-06 19:33:32,141 [INFO] [REMOVED] Event: l1i_mem_error, due to being 0
+2025-07-06 19:33:32,142 [INFO] [REMOVED] Event: l1d_mem_error, due to being 0
+2025-07-06 19:33:32,142 [INFO] [REMOVED] Event: tlb_mem_error, due to being 0
+2025-07-06 19:33:32,158 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev3, due to being 0
+2025-07-06 19:33:32,163 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev5, due to being 0
+2025-07-06 19:33:32,163 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev6, due to being 0
+2025-07-06 19:33:32,163 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev7, due to being 0
+2025-07-06 19:33:32,164 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev8, due to being 0
+2025-07-06 19:33:32,164 [INFO] [FE] Processing mibench/linux_ps_100_s_100000/qsort_small_en-perf with cache_w-C3-W512K...
+2025-07-06 19:33:32,165 [INFO] [REMOVED] Event: sw_incr, due to being 0
+2025-07-06 19:33:32,215 [INFO] [REMOVED] Event: cid_write_retired, due to being 0
+2025-07-06 19:33:32,289 [INFO] [REMOVED] Event: memory_error, due to being 0
+2025-07-06 19:33:32,294 [INFO] [REMOVED] Event: chain, due to being 0
+2025-07-06 19:33:32,314 [INFO] [REMOVED] Event: exc_fiq, due to being 0
+2025-07-06 19:33:32,347 [INFO] [REMOVED] Event: pre_dec_error, due to being 0
+2025-07-06 19:33:32,353 [INFO] [REMOVED] Event: scu_dsnoop_cpu, due to being 0
+2025-07-06 19:33:32,374 [INFO] [REMOVED] Event: l1i_mem_error, due to being 0
+2025-07-06 19:33:32,374 [INFO] [REMOVED] Event: l1d_mem_error, due to being 0
+2025-07-06 19:33:32,374 [INFO] [REMOVED] Event: tlb_mem_error, due to being 0
+2025-07-06 19:33:32,390 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev3, due to being 0
+2025-07-06 19:33:32,395 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev5, due to being 0
+2025-07-06 19:33:32,395 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev6, due to being 0
+2025-07-06 19:33:32,395 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev7, due to being 0
+2025-07-06 19:33:32,395 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev8, due to being 0
+2025-07-06 19:33:32,396 [INFO] [FE] Processing mibench/linux_ps_100_s_100000/qsort_small_en-perf with solo...
+2025-07-06 19:33:32,396 [INFO] [REMOVED] Event: sw_incr, due to being 0
+2025-07-06 19:33:32,446 [INFO] [REMOVED] Event: cid_write_retired, due to being 0
+2025-07-06 19:33:32,512 [INFO] [REMOVED] Event: memory_error, due to being 0
+2025-07-06 19:33:32,517 [INFO] [REMOVED] Event: chain, due to being 0
+2025-07-06 19:33:32,539 [INFO] [REMOVED] Event: exc_fiq, due to being 0
+2025-07-06 19:33:32,569 [INFO] [REMOVED] Event: pre_dec_error, due to being 0
+2025-07-06 19:33:32,574 [INFO] [REMOVED] Event: scu_dsnoop_cpu, due to being 0
+2025-07-06 19:33:32,594 [INFO] [REMOVED] Event: l1i_mem_error, due to being 0
+2025-07-06 19:33:32,595 [INFO] [REMOVED] Event: l1d_mem_error, due to being 0
+2025-07-06 19:33:32,595 [INFO] [REMOVED] Event: tlb_mem_error, due to being 0
+2025-07-06 19:33:32,609 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev3, due to being 0
+2025-07-06 19:33:32,614 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev5, due to being 0
+2025-07-06 19:33:32,614 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev6, due to being 0
+2025-07-06 19:33:32,614 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev7, due to being 0
+2025-07-06 19:33:32,614 [INFO] [REMOVED] Event: attr_perf_counter_impact_ev8, due to being 0
+2025-07-06 19:33:32,615 [INFO] [FE] Processing subdirectory: qsort_small_en-perf ⚙️
+2025-07-06 19:33:37,791 [INFO] === Similar event pairs (corr > 0.9) ===
+2025-07-06 19:33:37,791 [INFO] attr_perf_counter_impact_ev0 & attr_perf_counter_impact_ev1: 1.0
+2025-07-06 19:33:37,791 [INFO] attr_perf_counter_impact_ev0 & br_mis_pred: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev0 & bus_cycles: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev0 & cond_br_mispred: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev0 & ind_br_mispred: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev0 & ind_br_mispred_addr_miscomp: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev0 & inst_cache_thrott_occ: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev0 & l1d_tlb_refill: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev0 & l1i_tlb_refill: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev0 & l2d_cache_refill: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev0 & l2d_cache_wb: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev1 & br_mis_pred: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev1 & bus_cycles: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev1 & cond_br_mispred: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev1 & ind_br_mispred: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev1 & ind_br_mispred_addr_miscomp: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev1 & inst_cache_thrott_occ: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev1 & l1d_tlb_refill: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev1 & l1i_tlb_refill: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev1 & l2d_cache_refill: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev1 & l2d_cache_wb: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev2 & dwr_pipe_stall: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev2 & read_alloc_mode: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev4 & inst_retired: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev4 & ld_retired: 1.0
+2025-07-06 19:33:37,792 [INFO] attr_perf_counter_impact_ev4 & st_retired: 1.0
+2025-07-06 19:33:37,792 [INFO] br_immed_retired & br_pred: 1.0
+2025-07-06 19:33:37,792 [INFO] br_immed_retired & pc_write_retired: 1.0
+2025-07-06 19:33:37,792 [INFO] br_mis_pred & bus_cycles: 1.0
+2025-07-06 19:33:37,792 [INFO] br_mis_pred & cond_br_mispred: 1.0
+2025-07-06 19:33:37,792 [INFO] br_mis_pred & ind_br_mispred: 1.0
+2025-07-06 19:33:37,792 [INFO] br_mis_pred & ind_br_mispred_addr_miscomp: 1.0
+2025-07-06 19:33:37,793 [INFO] br_mis_pred & inst_cache_thrott_occ: 1.0
+2025-07-06 19:33:37,793 [INFO] br_mis_pred & l1d_tlb_refill: 1.0
+2025-07-06 19:33:37,793 [INFO] br_mis_pred & l1i_tlb_refill: 1.0
+2025-07-06 19:33:37,793 [INFO] br_mis_pred & l2d_cache_refill: 1.0
+2025-07-06 19:33:37,793 [INFO] br_mis_pred & l2d_cache_wb: 1.0
+2025-07-06 19:33:37,793 [INFO] br_pred & pc_write_retired: 1.0
+2025-07-06 19:33:37,793 [INFO] bus_access & bus_access_ld: 1.0
+2025-07-06 19:33:37,793 [INFO] bus_access & bus_access_st: 1.0
+2025-07-06 19:33:37,793 [INFO] bus_access_ld & bus_access_st: 1.0
+2025-07-06 19:33:37,793 [INFO] bus_cycles & cond_br_mispred: 1.0
+2025-07-06 19:33:37,793 [INFO] bus_cycles & ind_br_mispred: 1.0
+2025-07-06 19:33:37,793 [INFO] bus_cycles & ind_br_mispred_addr_miscomp: 1.0
+2025-07-06 19:33:37,793 [INFO] bus_cycles & inst_cache_thrott_occ: 1.0
+2025-07-06 19:33:37,793 [INFO] bus_cycles & l1d_tlb_refill: 1.0
+2025-07-06 19:33:37,793 [INFO] bus_cycles & l1i_tlb_refill: 1.0
+2025-07-06 19:33:37,793 [INFO] bus_cycles & l2d_cache_refill: 1.0
+2025-07-06 19:33:37,793 [INFO] bus_cycles & l2d_cache_wb: 1.0
+2025-07-06 19:33:37,793 [INFO] cond_br_mispred & ind_br_mispred: 1.0
+2025-07-06 19:33:37,793 [INFO] cond_br_mispred & ind_br_mispred_addr_miscomp: 1.0
+2025-07-06 19:33:37,793 [INFO] cond_br_mispred & inst_cache_thrott_occ: 1.0
+2025-07-06 19:33:37,793 [INFO] cond_br_mispred & l1d_tlb_refill: 1.0
+2025-07-06 19:33:37,793 [INFO] cond_br_mispred & l1i_tlb_refill: 1.0
+2025-07-06 19:33:37,793 [INFO] cond_br_mispred & l2d_cache_refill: 1.0
+2025-07-06 19:33:37,793 [INFO] cond_br_mispred & l2d_cache_wb: 1.0
+2025-07-06 19:33:37,793 [INFO] cpu_cycles & exc_return: 1.0
+2025-07-06 19:33:37,793 [INFO] cpu_cycles & exc_taken: 1.0
+2025-07-06 19:33:37,793 [INFO] dwr_pipe_stall & read_alloc_mode: 1.0
+2025-07-06 19:33:37,793 [INFO] exc_irq & l1i_cache_refill: 1.0
+2025-07-06 19:33:37,793 [INFO] exc_return & exc_taken: 1.0
+2025-07-06 19:33:37,793 [INFO] ext_mem_req & l1i_cache: 1.0
+2025-07-06 19:33:37,794 [INFO] ind_br_mispred & ind_br_mispred_addr_miscomp: 1.0
+2025-07-06 19:33:37,794 [INFO] ind_br_mispred & inst_cache_thrott_occ: 1.0
+2025-07-06 19:33:37,794 [INFO] ind_br_mispred & l1d_tlb_refill: 1.0
+2025-07-06 19:33:37,794 [INFO] ind_br_mispred & l1i_tlb_refill: 1.0
+2025-07-06 19:33:37,794 [INFO] ind_br_mispred & l2d_cache_refill: 1.0
+2025-07-06 19:33:37,794 [INFO] ind_br_mispred & l2d_cache_wb: 1.0
+2025-07-06 19:33:37,794 [INFO] ind_br_mispred_addr_miscomp & inst_cache_thrott_occ: 1.0
+2025-07-06 19:33:37,794 [INFO] ind_br_mispred_addr_miscomp & l1d_tlb_refill: 1.0
+2025-07-06 19:33:37,794 [INFO] ind_br_mispred_addr_miscomp & l1i_tlb_refill: 1.0
+2025-07-06 19:33:37,794 [INFO] ind_br_mispred_addr_miscomp & l2d_cache_refill: 1.0
+2025-07-06 19:33:37,794 [INFO] ind_br_mispred_addr_miscomp & l2d_cache_wb: 1.0
+2025-07-06 19:33:37,794 [INFO] inst_cache_thrott_occ & l1d_tlb_refill: 1.0
+2025-07-06 19:33:37,794 [INFO] inst_cache_thrott_occ & l1i_tlb_refill: 1.0
+2025-07-06 19:33:37,794 [INFO] inst_cache_thrott_occ & l2d_cache_refill: 1.0
+2025-07-06 19:33:37,794 [INFO] inst_cache_thrott_occ & l2d_cache_wb: 1.0
+2025-07-06 19:33:37,794 [INFO] inst_retired & ld_retired: 1.0
+2025-07-06 19:33:37,794 [INFO] inst_retired & st_retired: 1.0
+2025-07-06 19:33:37,794 [INFO] l1d_cache_reffill & line_fill_pref: 1.0
+2025-07-06 19:33:37,794 [INFO] l1d_cache_wb & l2d_cache: 1.0
+2025-07-06 19:33:37,794 [INFO] l1d_tlb_refill & l1i_tlb_refill: 1.0
+2025-07-06 19:33:37,794 [INFO] l1d_tlb_refill & l2d_cache_refill: 1.0
+2025-07-06 19:33:37,794 [INFO] l1d_tlb_refill & l2d_cache_wb: 1.0
+2025-07-06 19:33:37,794 [INFO] l1i_tlb_refill & l2d_cache_refill: 1.0
+2025-07-06 19:33:37,794 [INFO] l1i_tlb_refill & l2d_cache_wb: 1.0
+2025-07-06 19:33:37,794 [INFO] l2d_cache_refill & l2d_cache_wb: 1.0
+2025-07-06 19:33:37,794 [INFO] ld_retired & st_retired: 1.0
+2025-07-06 19:33:37,794 [INFO] mem_access & non_cache_ext_mem_req: 1.0
+2025-07-06 19:33:37,794 [INFO] ======= END =======
+2025-07-06 19:33:37,870 [INFO] === Event Importance ===
+2025-07-06 19:33:37,871 [INFO] bus_cycles: 8.5 (mean: 3258187097.75, var: 1.0288039941659547e+17, sim: 11.0)
+2025-07-06 19:33:37,871 [INFO] inst_cache_thrott_occ: 14.5 (mean: 999667697.5, var: 3998269597827461.5, sim: 11.0)
+2025-07-06 19:33:37,871 [INFO] attr_perf_counter_impact_ev1: 18.5 (mean: 325542109.75, var: 2.5480882993524364e+16, sim: 11.0)
+2025-07-06 19:33:37,871 [INFO] cpu_cycles: 26.5 (mean: 3256708902.25, var: 1.0194804624677195e+17, sim: 2.0)
+2025-07-06 19:33:37,871 [INFO] inst_retired: 29.5 (mean: 1393825001.25, var: 2790795570258.9165, sim: 3.0)
+2025-07-06 19:33:37,871 [INFO] attr_perf_counter_impact_ev0: 36.5 (mean: 51530191.75, var: 1376531933128.25, sim: 11.0)
+2025-07-06 19:33:37,871 [INFO] ld_retired: 40.5 (mean: 361633074.75, var: 162417443852.25, sim: 3.0)
+2025-07-06 19:33:37,871 [INFO] l2d_cache_refill: 41.5 (mean: 7013267.0, var: 8154431258266.667, sim: 11.0)
+2025-07-06 19:33:37,871 [INFO] bus_access: 43.5 (mean: 51747244.25, var: 196080419411119.6, sim: 2.0)
+2025-07-06 19:33:37,872 [INFO] attr_perf_counter_impact_ev4: 46.5 (mean: 64581104.5, var: 185672624529.0, sim: 3.0)
+2025-07-06 19:33:37,872 [INFO] bus_access_ld: 48.5 (mean: 34955758.25, var: 132347251828182.92, sim: 2.0)
+2025-07-06 19:33:37,872 [INFO] dwr_pipe_stall: 48.5 (mean: 25692194.75, var: 134942683244060.92, sim: 2.0)
+2025-07-06 19:33:37,872 [INFO] read_alloc_mode: 48.5 (mean: 50737885.0, var: 80860757560668.67, sim: 2.0)
+2025-07-06 19:33:37,872 [INFO] st_retired: 50.5 (mean: 296415375.0, var: 4116777864.6666665, sim: 3.0)
+2025-07-06 19:33:37,872 [INFO] l1i_cache: 52.5 (mean: 904220284.5, var: 635881715617.6666, sim: 1.0)
+2025-07-06 19:33:37,872 [INFO] l2d_cache_wb: 53.5 (mean: 3804743.0, var: 279463187858.0, sim: 11.0)
+2025-07-06 19:33:37,872 [INFO] br_pred: 54.5 (mean: 237695264.25, var: 69622222682.91667, sim: 2.0)
+2025-07-06 19:33:37,872 [INFO] br_immed_retired: 54.5 (mean: 222982227.25, var: 70685816157.58333, sim: 2.0)
+2025-07-06 19:33:37,872 [INFO] mem_access: 55.5 (mean: 679148135.0, var: 235378836370.0, sim: 1.0)
+2025-07-06 19:33:37,873 [INFO] bus_access_st: 55.5 (mean: 16791486.0, var: 6244594930896.667, sim: 2.0)
+2025-07-06 19:33:37,873 [INFO] attr_perf_counter_impact_ev2: 57.5 (mean: 8093941.25, var: 3194549259637.5835, sim: 2.0)
+2025-07-06 19:33:37,873 [INFO] pc_write_retired: 61.5 (mean: 198833200.0, var: 10077191570.666666, sim: 2.0)
+2025-07-06 19:33:37,873 [INFO] br_mis_pred: 63.5 (mean: 6719178.25, var: 1973132373.5833333, sim: 11.0)
+2025-07-06 19:33:37,873 [INFO] cond_br_mispred: 65.5 (mean: 6379289.75, var: 1500668452.9166667, sim: 11.0)
+2025-07-06 19:33:37,873 [INFO] l1d_cache: 70.0 (mean: 676752810.5, var: 68187141573.666664, sim: 0.0)
+2025-07-06 19:33:37,873 [INFO] cond_br_exec: 73.0 (mean: 201909431.25, var: 92366172096.91667, sim: 0.0)
+2025-07-06 19:33:37,873 [INFO] l1d_tlb_refill: 76.5 (mean: 138114.0, var: 9320050.666666666, sim: 11.0)
+2025-07-06 19:33:37,873 [INFO] l2d_cache: 78.5 (mean: 23296445.25, var: 10408759772.25, sim: 1.0)
+2025-07-06 19:33:37,874 [INFO] ind_br_mispred_addr_miscomp: 80.5 (mean: 51900.25, var: 1800534.9166666667, sim: 11.0)
+2025-07-06 19:33:37,874 [INFO] ind_br_mispred: 80.5 (mean: 51900.25, var: 1800534.9166666667, sim: 11.0)
+2025-07-06 19:33:37,874 [INFO] l1i_tlb_refill: 80.5 (mean: 37040.75, var: 1886924.25, sim: 11.0)
+2025-07-06 19:33:37,874 [INFO] ext_mem_req: 83.5 (mean: 20715998.25, var: 2513691656.25, sim: 1.0)
+2025-07-06 19:33:37,874 [INFO] l1d_cache_wb: 85.5 (mean: 7539087.25, var: 2615973176.9166665, sim: 1.0)
+2025-07-06 19:33:37,874 [INFO] non_cache_ext_mem_req: 86.5 (mean: 4970010.75, var: 14464029942.916666, sim: 1.0)
+2025-07-06 19:33:37,874 [INFO] l1i_cache_refill: 95.5 (mean: 6355455.5, var: 187144887.0, sim: 1.0)
+2025-07-06 19:33:37,874 [INFO] line_fill_pref: 95.5 (mean: 3693392.0, var: 2248930128.6666665, sim: 1.0)
+2025-07-06 19:33:37,874 [INFO] l1d_cache_reffill: 96.5 (mean: 3829039.5, var: 310269537.0, sim: 1.0)
+2025-07-06 19:33:37,874 [INFO] exc_return: 103.5 (mean: 28179.0, var: 550.0, sim: 2.0)
+2025-07-06 19:33:37,875 [INFO] exc_taken: 105.5 (mean: 17079.0, var: 364.6666666666667, sim: 2.0)
+2025-07-06 19:33:37,875 [INFO] br_indirect_spec: 113.0 (mean: 2054603.0, var: 22794.0, sim: 0.0)
+2025-07-06 19:33:37,875 [INFO] unaligned_ldst_retired: 116.0 (mean: 1571150.25, var: 2382.25, sim: 0.0)
+2025-07-06 19:33:37,875 [INFO] exc_irq: 118.5 (mean: 11931.25, var: 216.25, sim: 1.0)
+2025-07-06 19:33:37,875 [INFO] ent_read_alloc_mode: 123.0 (mean: 7544.75, var: 5821.583333333333, sim: 0.0)
+2025-07-06 19:33:37,875 [INFO] ======= END =======
+2025-07-06 19:33:37,877 [INFO] [FE] 🛈 Main links: 16
+2025-07-06 19:33:37,877 [INFO] [FE] ⛓️‍💥 Component links: 12
+2025-07-06 19:33:37,878 [INFO] [FE] ⛓️‍💥 Component links: 3
+2025-07-06 19:33:37,878 [INFO] [FE] ⛓️‍💥 Component links: 4
+2025-07-06 19:33:37,879 [INFO] [FE] ⛓️‍💥 Component links: 3
+2025-07-06 19:33:37,879 [INFO] [FE] ⛓️‍💥 Component links: 3
+2025-07-06 19:33:37,880 [INFO] [FE] ⛓️‍💥 Component links: 3
+2025-07-06 19:33:37,881 [INFO] [FE] ⛓️‍💥 Component links: 2
+2025-07-06 19:33:37,883 [INFO] [FE] ⛓️‍💥 Component links: 2
+2025-07-06 19:33:37,883 [INFO] [FE] ⛓️‍💥 Component links: 2
+2025-07-06 19:33:37,884 [INFO] [FE] ⛓️‍💥 Component links: 2
+2025-07-06 19:33:37,884 [INFO] [FE] ⛓️‍💥 Component links: 2
+2025-07-06 19:33:37,885 [INFO] [FE] ⛓️‍💥 Component links: 1
+2025-07-06 19:33:37,886 [INFO] [FE] ⛓️‍💥 Component links: 1
+2025-07-06 19:33:37,886 [INFO] [FE] ⛓️‍💥 Component links: 1
+2025-07-06 19:33:37,887 [INFO] [FE] ⛓️‍💥 Component links: 1
+2025-07-06 19:33:37,887 [INFO] [FE] ⛓️‍💥 Component links: 1
+2025-07-06 19:33:37,888 [INFO] === Representative Events ===
+2025-07-06 19:33:37,888 [INFO] Component 1: bus_cycles
+2025-07-06 19:33:37,888 [INFO] Component 2: read_alloc_mode
+2025-07-06 19:33:37,888 [INFO] Component 3: inst_retired
+2025-07-06 19:33:37,888 [INFO] Component 4: br_immed_retired
+2025-07-06 19:33:37,888 [INFO] Component 5: bus_access
+2025-07-06 19:33:37,888 [INFO] Component 6: cpu_cycles
+2025-07-06 19:33:37,888 [INFO] Component 7: l1i_cache_refill
+2025-07-06 19:33:37,888 [INFO] Component 8: l1i_cache
+2025-07-06 19:33:37,888 [INFO] Component 9: line_fill_pref
+2025-07-06 19:33:37,888 [INFO] Component 10: l2d_cache
+2025-07-06 19:33:37,888 [INFO] Component 11: mem_access
+2025-07-06 19:33:37,888 [INFO] Component 12: l1d_cache
+2025-07-06 19:33:37,888 [INFO] Component 13: cond_br_exec
+2025-07-06 19:33:37,888 [INFO] Component 14: br_indirect_spec
+2025-07-06 19:33:37,888 [INFO] Component 15: unaligned_ldst_retired
+2025-07-06 19:33:37,888 [INFO] Component 16: ent_read_alloc_mode
+2025-07-06 19:33:37,888 [INFO] ======= END =======
+2025-07-06 19:33:39,265 [INFO] ====== ML Relevant Features by SFS ====== 
+2025-07-06 19:33:39,266 [INFO] #### Filtered Data #### 
+ [[-0.42465861 -0.42465861 -0.51204693 -0.46272131 -0.34573541 -0.66922179]
+ [-0.62474365 -0.62474365 -0.54286853 -0.75835436 -0.67014639  1.42576332]
+ [-0.57362599 -0.57362599 -0.54062477 -0.68142844 -0.67014639 -0.2545079 ]
+ [ 2.47226205  2.47226205  2.50699392  2.21810465  2.17124635 -0.9970262 ]
+ [-0.44377845 -0.44377845 -0.51638862 -0.48462291 -0.49675432 -0.65231431]
+ [ 2.46958891  2.46958891  2.50564235  2.21744417  2.16005976 -0.99674882]
+ [-0.62659859 -0.62659859 -0.54287407 -0.76232763 -0.67014639  1.66642955]
+ [ 0.63601825  0.63601825  0.72698771  1.16082443  1.25953962 -0.66199503]
+ [-0.01297006 -0.01297006 -0.18061024  0.26483609 -0.17234333 -0.62743465]
+ [ 0.19250049  0.19250049 -0.04577095  0.44091444  1.01902803 -0.68750844]
+ [-0.62084523 -0.62084523 -0.54281967 -0.74978192 -0.67014639 -0.30231012]
+ [-0.6054174  -0.6054174  -0.54249613 -0.72919088 -0.67014639 -0.53464342]
+ [-0.62325056 -0.62325056 -0.54285526 -0.75496857 -0.67014639  0.50957628]
+ [-0.01122913 -0.01122913 -0.18244543  0.26223094 -0.16115675 -0.62567715]
+ [-0.57627536 -0.57627536 -0.50483857 -0.42952636 -0.67014639  1.45926616]
+ [-0.62518171 -0.62518171 -0.54283786 -0.75210064 -0.67014639  1.9417157 ]
+ [-0.42458123 -0.42458123 -0.51213966 -0.46317232 -0.34573541 -0.66967809]
+ [-0.62474356 -0.62474356 -0.54286848 -0.75833712 -0.67014639  1.43785735]
+ [-0.57319163 -0.57319163 -0.54059561 -0.68090534 -0.67014639 -0.26043804]
+ [ 2.47003023  2.47003023  2.50520149  2.2172287   2.16005976 -0.99679752]
+ [-0.44376798 -0.44376798 -0.51636801 -0.48451484 -0.49675432 -0.65117911]
+ [ 2.47549176  2.47549176  2.50862707  2.21890254  2.16005976 -0.99730444]
+ [-0.62659857 -0.62659857 -0.54287407 -0.76232739 -0.67014639  1.64571922]
+ [ 0.63589571  0.63589571  0.72904372  1.1623807   1.25953962 -0.6610529 ]
+ [-0.01339533 -0.01339533 -0.18047961  0.26502128 -0.17234333 -0.62580322]
+ [ 0.19236317  0.19236317 -0.04569514  0.4410062   1.01343474 -0.6878207 ]
+ [-0.62084011 -0.62084011 -0.54281967 -0.74978155 -0.67014639 -0.30418214]
+ [-0.60558038 -0.60558038 -0.5424981  -0.7292776  -0.67014639 -0.52734686]
+ [-0.62326096 -0.62326096 -0.54285513 -0.75494323 -0.67014639  0.50285944]
+ [-0.0115401  -0.0115401  -0.18245136  0.26222251 -0.16115675 -0.62559735]
+ [-0.57667133 -0.57667133 -0.50483785 -0.42952322 -0.67014639  1.46183836]
+ [-0.6251816  -0.6251816  -0.542837   -0.75197828 -0.67014639  1.91425564]
+ [-0.42470748 -0.42470748 -0.51185968 -0.4618126  -0.49675432 -0.66732232]
+ [-0.62474333 -0.62474333 -0.54286848 -0.75833636 -0.67014639  1.46798515]
+ [-0.57328078 -0.57328078 -0.54060577 -0.68108717 -0.67014639 -0.25918217]
+ [ 2.47193653  2.47193653  2.50666385  2.21794337  2.16005976 -0.99699448]
+ [-0.44375142 -0.44375142 -0.51632269 -0.48427743 -0.49675432 -0.65087828]
+ [ 2.46308514  2.46308514  2.5012026   2.21527353  2.16005976 -0.99614752]
+ [-0.62659872 -0.62659872 -0.54287407 -0.76232793 -0.67014639  1.67471809]
+ [ 0.63542476  0.63542476  0.72992658  1.16304859  1.25953962 -0.66095752]
+ [-0.01351794 -0.01351794 -0.18155924  0.26348976 -0.17234333 -0.62739567]
+ [ 0.19254683  0.19254683 -0.04668872  0.43980316  0.97987498 -0.6884507 ]
+ [-0.62083499 -0.62083499 -0.54281969 -0.74978394 -0.67014639 -0.31390326]
+ [-0.60540977 -0.60540977 -0.54249538 -0.72915821 -0.67014639 -0.53348229]
+ [-0.62320879 -0.62320879 -0.54285493 -0.75490406 -0.67014639  0.50118601]
+ [-0.01127295 -0.01127295 -0.1831218   0.26126912 -0.16115675 -0.62626828]
+ [-0.5767085  -0.5767085  -0.50458458 -0.42841692 -0.67014639  1.46980531]
+ [-0.62518163 -0.62518163 -0.54283755 -0.75205567 -0.67014639  1.95859515]]
+2025-07-06 19:33:39,266 [INFO] #### Feature Indices #### 
+ [0 1 2 3 4 7]
+2025-07-06 19:33:39,267 [INFO] ====== END ====== 
+2025-07-06 19:33:39,283 [INFO] [FE] PCA Column: PC1
+2025-07-06 19:33:39,283 [INFO] [FE] PCA Column: PC2
+2025-07-06 19:33:39,309 [INFO] === Top 8 Events by Contribution ===
+2025-07-06 19:33:39,309 [INFO] bus_cycles: 4 (avg. contribution: 5.333413932598541)
+2025-07-06 19:33:39,310 [INFO] cpu_cycles: 4 (avg. contribution: 5.330478301245271)
+2025-07-06 19:33:39,310 [INFO] unaligned_ldst_retired: 4 (avg. contribution: 2.420207422049504)
+2025-07-06 19:33:39,310 [INFO] ent_read_alloc_mode: 4 (avg. contribution: 2.2034958495500256)
+2025-07-06 19:33:39,310 [INFO] inst_retired: 4 (avg. contribution: 2.197037926965281)
+2025-07-06 19:33:39,310 [INFO] br_indirect_spec: 4 (avg. contribution: 1.9358494140488456)
+2025-07-06 19:33:39,310 [INFO] read_alloc_mode: 4 (avg. contribution: 1.9178592362149325)
+2025-07-06 19:33:39,310 [INFO] line_fill_pref: 4 (avg. contribution: 1.5590476319554785)
+2025-07-06 19:33:39,310 [INFO] ======= END =======
+2025-07-06 19:33:39,329 [INFO] === PCA Info === 
+2025-07-06 19:33:39,331 [INFO] #### Transformed #### 
+ [[-7.42517865e-01 -9.46110108e-01 -2.50463800e-02 -1.02455582e-01
+  -4.31285647e-02]
+ [-1.76475267e+00  8.73756766e-01 -1.63817944e-02 -5.55945146e-02
+  -5.23738198e-03]
+ [-1.23358252e+00 -6.49883973e-01 -1.88731138e-01 -7.56442734e-02
+   3.60273698e-02]
+ [ 5.50977263e+00  5.79955801e-01 -3.45596893e-01 -5.39808901e-02
+  -5.54400903e-02]
+ [-8.40059333e-01 -9.49173253e-01 -1.26684070e-01 -3.72811523e-02
+  -2.63689091e-02]
+ [ 5.50164468e+00  5.78293931e-01 -3.51662754e-01 -4.81159119e-02
+  -5.36731277e-02]
+ [-1.83271760e+00  1.09402091e+00  7.09359708e-03 -4.72974075e-02
+  -1.49475822e-02]
+ [ 2.14114907e+00 -1.57693416e-01  5.41310356e-01  5.84180373e-02
+   1.12122985e-01]
+ [ 1.51412122e-01 -6.64350579e-01 -3.59357063e-02  3.13172255e-01
+  -6.94203626e-02]
+ [ 9.95842235e-01 -5.34795393e-01  6.99575300e-01 -2.19207932e-01
+  -1.75749140e-01]
+ [-1.29387339e+00 -7.11618476e-01 -1.85826056e-01 -1.31082426e-01
+   7.03789240e-02]
+ [-1.20857917e+00 -9.19332932e-01 -2.11614166e-01 -1.26133909e-01
+   6.97908820e-02]
+ [-1.51612758e+00  3.29941010e-02 -1.06246227e-01 -9.65364054e-02
+   3.52091801e-02]
+ [ 1.55343968e-01 -6.61961909e-01 -2.89760671e-02  3.05439621e-01
+  -7.33795247e-02]
+ [-1.57079075e+00  9.44408490e-01  5.63508159e-02  2.06278032e-01
+   2.43565189e-02]
+ [-1.90084593e+00  1.34779286e+00  3.68222123e-02 -2.58409292e-02
+  -2.72181971e-02]
+ [-7.42562096e-01 -9.46550926e-01 -2.52646824e-02 -1.02834053e-01
+  -4.33148585e-02]
+ [-1.76798982e+00  8.84864256e-01 -1.51867453e-02 -5.50041880e-02
+  -5.78070195e-03]
+ [-1.23136085e+00 -6.55169497e-01 -1.89424837e-01 -7.55267819e-02
+   3.59910969e-02]
+ [ 5.50176853e+00  5.78269516e-01 -3.51860691e-01 -4.82281969e-02
+  -5.44532714e-02]
+ [-8.40298563e-01 -9.48117439e-01 -1.26549221e-01 -3.71429355e-02
+  -2.63985096e-02]
+ [ 5.50904442e+00  5.80229852e-01 -3.56214881e-01 -4.79129709e-02
+  -5.65316376e-02]
+ [-1.82716105e+00  1.07500162e+00  5.05748765e-03 -4.82837861e-02
+  -1.40131217e-02]
+ [ 2.14236082e+00 -1.56331121e-01  5.41234173e-01  5.93183285e-02
+   1.14024958e-01]
+ [ 1.50729222e-01 -6.62937510e-01 -3.54830459e-02  3.13399649e-01
+  -6.89742870e-02]
+ [ 9.93490408e-01 -5.35505020e-01  6.95572285e-01 -2.16177383e-01
+  -1.75299587e-01]
+ [-1.29336637e+00 -7.13336139e-01 -1.86013318e-01 -1.31171591e-01
+   7.04587369e-02]
+ [-1.21072195e+00 -9.12684540e-01 -2.10820153e-01 -1.25847972e-01
+   6.95979834e-02]
+ [-1.51432380e+00  2.68240545e-02 -1.06890946e-01 -9.68349039e-02
+   3.55254361e-02]
+ [ 1.55036457e-01 -6.61980744e-01 -2.87658485e-02  3.05455728e-01
+  -7.31028423e-02]
+ [-1.57183552e+00  9.46655917e-01  5.68630784e-02  2.06425926e-01
+   2.46057883e-02]
+ [-1.89342503e+00  1.32258166e+00  3.41651094e-02 -2.70483431e-02
+  -2.59615703e-02]
+ [-8.06990598e-01 -9.55210152e-01 -1.34332583e-01 -2.12505085e-02
+  -3.65022508e-02]
+ [-1.77607236e+00  9.12532199e-01 -1.22245460e-02 -5.35683812e-02
+  -7.14016175e-03]
+ [-1.23186137e+00 -6.54053968e-01 -1.89303257e-01 -7.56095634e-02
+   3.59831438e-02]
+ [ 5.50448676e+00  5.79000672e-01 -3.53439895e-01 -4.80679890e-02
+  -5.49501558e-02]
+ [-8.40241526e-01 -9.47813824e-01 -1.26464400e-01 -3.69434052e-02
+  -2.63586428e-02]
+ [ 5.49274628e+00  5.75869000e-01 -3.46400621e-01 -4.85614146e-02
+  -5.15058665e-02]
+ [-1.83494161e+00  1.10163263e+00  7.90848044e-03 -4.69028127e-02
+  -1.53214814e-02]
+ [ 2.14258747e+00 -1.56151671e-01  5.41444068e-01  5.97140901e-02
+   1.15240465e-01]
+ [ 1.49909216e-01 -6.64753249e-01 -3.56805074e-02  3.12296469e-01
+  -6.98510452e-02]
+ [ 9.78557904e-01 -5.38738155e-01  6.70962411e-01 -1.99132669e-01
+  -1.74967457e-01]
+ [-1.29075470e+00 -7.22262167e-01 -1.86973248e-01 -1.31636935e-01
+   7.08922912e-02]
+ [-1.20886933e+00 -9.18262487e-01 -2.11493769e-01 -1.26052260e-01
+   6.97366108e-02]
+ [-1.51381080e+00  2.53045453e-02 -1.07075814e-01 -9.68853883e-02
+   3.55585606e-02]
+ [ 1.54749844e-01 -6.62716656e-01 -2.90821711e-02  3.04764013e-01
+  -7.39778227e-02]
+ [-1.57341557e+00  9.54075788e-01  5.79621463e-02  2.07666198e-01
+   2.46336340e-02]
+ [-1.90535484e+00  1.36329656e+00  3.84974218e-02 -2.49998350e-02
+  -2.79733442e-02]
+ [-7.28511411e-01 -9.28362703e-01 -1.48518370e-02 -7.56469165e-02
+  -3.38774223e-02]
+ [-1.69036330e+00  6.19587089e-01 -4.34900039e-02 -6.85341458e-02
+   7.29319564e-03]
+ [-1.60837395e+00  5.35225082e-01 -4.72873175e-02 -1.88545679e-02
+  -9.28156540e-04]
+ [ 4.71187056e+00  3.71775415e-01  1.13167522e-01 -9.02735982e-02
+   1.48552999e-01]
+ [-8.29646932e-01 -9.29241843e-01 -1.17404915e-01 -1.41337138e-02
+  -1.92587251e-02]
+ [ 4.71292761e+00  3.72069833e-01  1.12576788e-01 -9.01836910e-02
+   1.48431161e-01]
+ [-1.93672003e+00  1.45002450e+00  4.52092481e-02 -2.88252203e-02
+  -3.24374571e-02]
+ [ 2.34383408e+00 -6.99055370e-02  5.04689822e-01  1.63692579e-01
+   3.50980544e-01]
+ [ 2.12605050e-01 -6.18286112e-01 -2.67403567e-02  3.75835056e-01
+  -4.58198456e-03]
+ [ 1.10835814e+00 -4.86203600e-01  7.01978358e-01 -1.28329581e-01
+  -6.10930894e-02]
+ [-1.40350651e+00 -3.27242762e-01 -1.42647380e-01 -1.06316318e-01
+   5.23969261e-02]
+ [-1.27647293e+00 -6.67839461e-01 -1.80439646e-01 -1.02989971e-01
+   5.95914688e-02]
+ [-1.63359907e+00  4.37312386e-01 -6.23766914e-02 -7.42698245e-02
+   1.56314375e-02]
+ [ 2.18053433e-01 -6.15752859e-01 -2.04299214e-02  3.68500764e-01
+  -9.17343648e-03]
+ [-1.72519597e+00  1.30575156e+00  9.10545003e-02  1.80714288e-01
+   3.53628505e-03]
+ [-2.02668623e+00  1.78122318e+00  8.38193196e-02 -1.93788565e-03
+  -4.82568153e-02]]
+2025-07-06 19:33:39,332 [INFO] #### Explained Var #### 
+ [0.87490236 0.10883653 0.01139442 0.00379569 0.00107099]
+2025-07-06 19:33:39,338 [INFO] #### Top Features #### 
+                   PC1       PC2       PC3       PC4       PC5
+ev_mean      0.431922  0.139480  0.313381  0.027788  0.441599
+ev_value     0.431922  0.139480  0.313381  0.027788  0.441599
+ev_std_dev   0.430845  0.052764  0.349721  0.818618  0.138378
+ev_variance  0.426689  0.213473  0.378096  0.206297  0.766062
+ev_min       0.426310  0.072289  0.726583  0.532278  0.042325
+ev_skewness  0.278309  0.952633  0.101988  0.049415  0.046804
+2025-07-06 19:33:39,339 [INFO] #### EV name: br_immed_retired ####
+2025-07-06 19:33:39,339 [INFO]          PC1       PC2          scenario           ev_name  contribution
+0  -0.742518 -0.946110    cache_w-C3-W1M  br_immed_retired      1.202687
+16 -0.742562 -0.946551  cache_w-C3-W256K  br_immed_retired      1.203062
+32 -0.806991 -0.955210  cache_w-C3-W512K  br_immed_retired      1.250464
+48 -0.728511 -0.928363              solo  br_immed_retired      1.180079
+2025-07-06 19:33:39,349 [INFO] #### EV name: br_indirect_spec ####
+2025-07-06 19:33:39,350 [INFO]          PC1       PC2          scenario           ev_name  contribution
+1  -1.764753  0.873757    cache_w-C3-W1M  br_indirect_spec      1.969214
+17 -1.767990  0.884864  cache_w-C3-W256K  br_indirect_spec      1.977062
+33 -1.776072  0.912532  cache_w-C3-W512K  br_indirect_spec      1.996784
+49 -1.690363  0.619587              solo  br_indirect_spec      1.800338
+2025-07-06 19:33:39,360 [INFO] #### EV name: bus_access ####
+2025-07-06 19:33:39,360 [INFO]          PC1       PC2          scenario     ev_name  contribution
+2  -1.233583 -0.649884    cache_w-C3-W1M  bus_access      1.394301
+18 -1.231361 -0.655169  cache_w-C3-W256K  bus_access      1.394811
+34 -1.231861 -0.654054  cache_w-C3-W512K  bus_access      1.394729
+50 -1.608374  0.535225              solo  bus_access      1.695091
+2025-07-06 19:33:39,369 [INFO] #### EV name: bus_cycles ####
+2025-07-06 19:33:39,370 [INFO]          PC1       PC2          scenario     ev_name  contribution
+3   5.509773  0.579956    cache_w-C3-W1M  bus_cycles      5.540211
+19  5.501769  0.578270  cache_w-C3-W256K  bus_cycles      5.532075
+35  5.504487  0.579001  cache_w-C3-W512K  bus_cycles      5.534855
+51  4.711871  0.371775              solo  bus_cycles      4.726515
+2025-07-06 19:33:39,379 [INFO] #### EV name: cond_br_exec ####
+2025-07-06 19:33:39,379 [INFO]          PC1       PC2          scenario       ev_name  contribution
+4  -0.840059 -0.949173    cache_w-C3-W1M  cond_br_exec      1.267529
+20 -0.840299 -0.948117  cache_w-C3-W256K  cond_br_exec      1.266897
+36 -0.840242 -0.947814  cache_w-C3-W512K  cond_br_exec      1.266632
+52 -0.829647 -0.929242              solo  cond_br_exec      1.245714
+2025-07-06 19:33:39,388 [INFO] #### EV name: cpu_cycles ####
+2025-07-06 19:33:39,388 [INFO]          PC1       PC2          scenario     ev_name  contribution
+5   5.501645  0.578294    cache_w-C3-W1M  cpu_cycles      5.531954
+21  5.509044  0.580230  cache_w-C3-W256K  cpu_cycles      5.539516
+37  5.492746  0.575869  cache_w-C3-W512K  cpu_cycles      5.522851
+53  4.712928  0.372070              solo  cpu_cycles      4.727592
+2025-07-06 19:33:39,397 [INFO] #### EV name: ent_read_alloc_mode ####
+2025-07-06 19:33:39,397 [INFO]          PC1       PC2          scenario              ev_name  contribution
+6  -1.832718  1.094021    cache_w-C3-W1M  ent_read_alloc_mode      2.134417
+22 -1.827161  1.075002  cache_w-C3-W256K  ent_read_alloc_mode      2.119940
+38 -1.834942  1.101633  cache_w-C3-W512K  ent_read_alloc_mode      2.140235
+54 -1.936720  1.450024              solo  ent_read_alloc_mode      2.419392
+2025-07-06 19:33:39,406 [INFO] #### EV name: inst_retired ####
+2025-07-06 19:33:39,406 [INFO]          PC1       PC2          scenario       ev_name  contribution
+7   2.141149 -0.157693    cache_w-C3-W1M  inst_retired      2.146948
+23  2.142361 -0.156331  cache_w-C3-W256K  inst_retired      2.148057
+39  2.142587 -0.156152  cache_w-C3-W512K  inst_retired      2.148270
+55  2.343834 -0.069906              solo  inst_retired      2.344876
+2025-07-06 19:33:39,415 [INFO] #### EV name: l1d_cache ####
+2025-07-06 19:33:39,416 [INFO]          PC1       PC2          scenario    ev_name  contribution
+8   0.151412 -0.664351    cache_w-C3-W1M  l1d_cache      0.681386
+24  0.150729 -0.662938  cache_w-C3-W256K  l1d_cache      0.679857
+40  0.149909 -0.664753  cache_w-C3-W512K  l1d_cache      0.681447
+56  0.212605 -0.618286              solo  l1d_cache      0.653818
+2025-07-06 19:33:39,425 [INFO] #### EV name: l1i_cache ####
+2025-07-06 19:33:39,425 [INFO]          PC1       PC2          scenario    ev_name  contribution
+9   0.995842 -0.534795    cache_w-C3-W1M  l1i_cache      1.130357
+25  0.993490 -0.535505  cache_w-C3-W256K  l1i_cache      1.128623
+41  0.978558 -0.538738  cache_w-C3-W512K  l1i_cache      1.117056
+57  1.108358 -0.486204              solo  l1i_cache      1.210311
+2025-07-06 19:33:39,436 [INFO] #### EV name: l1i_cache_refill ####
+2025-07-06 19:33:39,436 [INFO]          PC1       PC2          scenario           ev_name  contribution
+10 -1.293873 -0.711618    cache_w-C3-W1M  l1i_cache_refill      1.476655
+26 -1.293366 -0.713336  cache_w-C3-W256K  l1i_cache_refill      1.477039
+42 -1.290755 -0.722262  cache_w-C3-W512K  l1i_cache_refill      1.479091
+58 -1.403507 -0.327243              solo  l1i_cache_refill      1.441152
+2025-07-06 19:33:39,445 [INFO] #### EV name: l2d_cache ####
+2025-07-06 19:33:39,445 [INFO]          PC1       PC2          scenario    ev_name  contribution
+11 -1.208579 -0.919333    cache_w-C3-W1M  l2d_cache      1.518498
+27 -1.210722 -0.912685  cache_w-C3-W256K  l2d_cache      1.516193
+43 -1.208869 -0.918262  cache_w-C3-W512K  l2d_cache      1.518081
+59 -1.276473 -0.667839              solo  l2d_cache      1.440622
+2025-07-06 19:33:39,455 [INFO] #### EV name: line_fill_pref ####
+2025-07-06 19:33:39,455 [INFO]          PC1       PC2          scenario         ev_name  contribution
+12 -1.516128  0.032994    cache_w-C3-W1M  line_fill_pref      1.516487
+28 -1.514324  0.026824  cache_w-C3-W256K  line_fill_pref      1.514561
+44 -1.513811  0.025305  cache_w-C3-W512K  line_fill_pref      1.514022
+60 -1.633599  0.437312              solo  line_fill_pref      1.691120
+2025-07-06 19:33:39,466 [INFO] #### EV name: mem_access ####
+2025-07-06 19:33:39,466 [INFO]          PC1       PC2          scenario     ev_name  contribution
+13  0.155344 -0.661962    cache_w-C3-W1M  mem_access      0.679945
+29  0.155036 -0.661981  cache_w-C3-W256K  mem_access      0.679893
+45  0.154750 -0.662717  cache_w-C3-W512K  mem_access      0.680545
+61  0.218053 -0.615753              solo  mem_access      0.653222
+2025-07-06 19:33:39,476 [INFO] #### EV name: read_alloc_mode ####
+2025-07-06 19:33:39,476 [INFO]          PC1       PC2          scenario          ev_name  contribution
+14 -1.570791  0.944408    cache_w-C3-W1M  read_alloc_mode      1.832837
+30 -1.571836  0.946656  cache_w-C3-W256K  read_alloc_mode      1.834891
+46 -1.573416  0.954076  cache_w-C3-W512K  read_alloc_mode      1.840081
+62 -1.725196  1.305752              solo  read_alloc_mode      2.163629
+2025-07-06 19:33:39,485 [INFO] #### EV name: unaligned_ldst_retired ####
+2025-07-06 19:33:39,485 [INFO]          PC1       PC2          scenario                 ev_name  contribution
+15 -1.900846  1.347793    cache_w-C3-W1M  unaligned_ldst_retired      2.330185
+31 -1.893425  1.322582  cache_w-C3-W256K  unaligned_ldst_retired      2.309606
+47 -1.905355  1.363297  cache_w-C3-W512K  unaligned_ldst_retired      2.342852
+63 -2.026686  1.781223              solo  unaligned_ldst_retired      2.698187
+2025-07-06 19:33:39,497 [INFO] #### Top Events #### 
+                    ev_name  frequency  avg_contribution
+3               bus_cycles          4          5.333414
+5               cpu_cycles          4          5.330478
+15  unaligned_ldst_retired          4          2.420207
+6      ent_read_alloc_mode          4          2.203496
+7             inst_retired          4          2.197038
+1         br_indirect_spec          4          1.935849
+14         read_alloc_mode          4          1.917859
+12          line_fill_pref          4          1.559048
+2025-07-06 19:33:39,497 [INFO] ==== END ====
+2025-07-06 19:33:39,501 [INFO] [FE] Processing subdirectory: qsort_small_en-perf ⚙️
+2025-07-06 19:33:44,492 [INFO] === Similar event pairs (corr > 0.9) ===
+2025-07-06 19:33:44,492 [INFO] attr_perf_counter_impact_ev0 & attr_perf_counter_impact_ev1: 1.0
+2025-07-06 19:33:44,492 [INFO] attr_perf_counter_impact_ev0 & dwr_pipe_stall: 1.0
+2025-07-06 19:33:44,492 [INFO] attr_perf_counter_impact_ev0 & l1d_tlb_refill: 1.0
+2025-07-06 19:33:44,492 [INFO] attr_perf_counter_impact_ev0 & l1i_tlb_refill: 1.0
+2025-07-06 19:33:44,492 [INFO] attr_perf_counter_impact_ev1 & dwr_pipe_stall: 1.0
+2025-07-06 19:33:44,492 [INFO] attr_perf_counter_impact_ev1 & l1d_tlb_refill: 1.0
+2025-07-06 19:33:44,492 [INFO] attr_perf_counter_impact_ev1 & l1i_tlb_refill: 1.0
+2025-07-06 19:33:44,492 [INFO] attr_perf_counter_impact_ev2 & cond_br_mispred: 1.0
+2025-07-06 19:33:44,492 [INFO] attr_perf_counter_impact_ev2 & ind_br_mispred: 1.0
+2025-07-06 19:33:44,492 [INFO] attr_perf_counter_impact_ev2 & ind_br_mispred_addr_miscomp: 1.0
+2025-07-06 19:33:44,492 [INFO] attr_perf_counter_impact_ev2 & inst_cache_thrott_occ: 1.0
+2025-07-06 19:33:44,492 [INFO] attr_perf_counter_impact_ev4 & inst_retired: 1.0
+2025-07-06 19:33:44,492 [INFO] attr_perf_counter_impact_ev4 & ld_retired: 1.0
+2025-07-06 19:33:44,492 [INFO] attr_perf_counter_impact_ev4 & st_retired: 1.0
+2025-07-06 19:33:44,492 [INFO] br_immed_retired & br_pred: 1.0
+2025-07-06 19:33:44,492 [INFO] br_immed_retired & pc_write_retired: 1.0
+2025-07-06 19:33:44,492 [INFO] br_indirect_spec & l1d_cache: 1.0
+2025-07-06 19:33:44,492 [INFO] br_mis_pred & bus_access: 1.0
+2025-07-06 19:33:44,492 [INFO] br_mis_pred & bus_access_ld: 1.0
+2025-07-06 19:33:44,492 [INFO] br_mis_pred & bus_access_st: 1.0
+2025-07-06 19:33:44,492 [INFO] br_mis_pred & bus_cycles: 1.0
+2025-07-06 19:33:44,492 [INFO] br_mis_pred & ent_read_alloc_mode: 1.0
+2025-07-06 19:33:44,492 [INFO] br_mis_pred & read_alloc_mode: 1.0
+2025-07-06 19:33:44,492 [INFO] br_pred & pc_write_retired: 1.0
+2025-07-06 19:33:44,492 [INFO] bus_access & bus_access_ld: 1.0
+2025-07-06 19:33:44,492 [INFO] bus_access & bus_access_st: 1.0
+2025-07-06 19:33:44,492 [INFO] bus_access & bus_cycles: 1.0
+2025-07-06 19:33:44,492 [INFO] bus_access & ent_read_alloc_mode: 1.0
+2025-07-06 19:33:44,493 [INFO] bus_access & read_alloc_mode: 1.0
+2025-07-06 19:33:44,493 [INFO] bus_access_ld & bus_access_st: 1.0
+2025-07-06 19:33:44,493 [INFO] bus_access_ld & bus_cycles: 1.0
+2025-07-06 19:33:44,493 [INFO] bus_access_ld & ent_read_alloc_mode: 1.0
+2025-07-06 19:33:44,493 [INFO] bus_access_ld & read_alloc_mode: 1.0
+2025-07-06 19:33:44,493 [INFO] bus_access_st & bus_cycles: 1.0
+2025-07-06 19:33:44,493 [INFO] bus_access_st & ent_read_alloc_mode: 1.0
+2025-07-06 19:33:44,493 [INFO] bus_access_st & read_alloc_mode: 1.0
+2025-07-06 19:33:44,493 [INFO] bus_cycles & ent_read_alloc_mode: 1.0
+2025-07-06 19:33:44,493 [INFO] bus_cycles & read_alloc_mode: 1.0
+2025-07-06 19:33:44,493 [INFO] cond_br_exec & ext_mem_req: 1.0
+2025-07-06 19:33:44,493 [INFO] cond_br_exec & l1i_cache: 1.0
+2025-07-06 19:33:44,493 [INFO] cond_br_exec & mem_access: 1.0
+2025-07-06 19:33:44,493 [INFO] cond_br_mispred & ind_br_mispred: 1.0
+2025-07-06 19:33:44,493 [INFO] cond_br_mispred & ind_br_mispred_addr_miscomp: 1.0
+2025-07-06 19:33:44,493 [INFO] cond_br_mispred & inst_cache_thrott_occ: 1.0
+2025-07-06 19:33:44,493 [INFO] cpu_cycles & l1d_cache_reffill: 1.0
+2025-07-06 19:33:44,493 [INFO] cpu_cycles & l2d_cache_refill: 1.0
+2025-07-06 19:33:44,493 [INFO] cpu_cycles & l2d_cache_wb: 1.0
+2025-07-06 19:33:44,493 [INFO] cpu_cycles & unaligned_ldst_retired: 1.0
+2025-07-06 19:33:44,493 [INFO] dwr_pipe_stall & l1d_tlb_refill: 1.0
+2025-07-06 19:33:44,493 [INFO] dwr_pipe_stall & l1i_tlb_refill: 1.0
+2025-07-06 19:33:44,493 [INFO] ent_read_alloc_mode & read_alloc_mode: 1.0
+2025-07-06 19:33:44,493 [INFO] exc_irq & l1i_cache_refill: 1.0
+2025-07-06 19:33:44,493 [INFO] exc_return & exc_taken: 1.0
+2025-07-06 19:33:44,493 [INFO] ext_mem_req & l1i_cache: 1.0
+2025-07-06 19:33:44,493 [INFO] ext_mem_req & mem_access: 1.0
+2025-07-06 19:33:44,493 [INFO] ind_br_mispred & ind_br_mispred_addr_miscomp: 1.0
+2025-07-06 19:33:44,493 [INFO] ind_br_mispred & inst_cache_thrott_occ: 1.0
+2025-07-06 19:33:44,493 [INFO] ind_br_mispred_addr_miscomp & inst_cache_thrott_occ: 1.0
+2025-07-06 19:33:44,493 [INFO] inst_retired & ld_retired: 1.0
+2025-07-06 19:33:44,493 [INFO] inst_retired & st_retired: 1.0
+2025-07-06 19:33:44,493 [INFO] l1d_cache_reffill & l2d_cache_refill: 1.0
+2025-07-06 19:33:44,493 [INFO] l1d_cache_reffill & l2d_cache_wb: 1.0
+2025-07-06 19:33:44,493 [INFO] l1d_cache_reffill & unaligned_ldst_retired: 1.0
+2025-07-06 19:33:44,493 [INFO] l1d_cache_wb & l2d_cache: 1.0
+2025-07-06 19:33:44,493 [INFO] l1d_cache_wb & line_fill_pref: 1.0
+2025-07-06 19:33:44,493 [INFO] l1d_tlb_refill & l1i_tlb_refill: 1.0
+2025-07-06 19:33:44,493 [INFO] l1i_cache & mem_access: 1.0
+2025-07-06 19:33:44,493 [INFO] l2d_cache & line_fill_pref: 1.0
+2025-07-06 19:33:44,493 [INFO] l2d_cache_refill & l2d_cache_wb: 1.0
+2025-07-06 19:33:44,493 [INFO] l2d_cache_refill & unaligned_ldst_retired: 1.0
+2025-07-06 19:33:44,493 [INFO] l2d_cache_wb & unaligned_ldst_retired: 1.0
+2025-07-06 19:33:44,494 [INFO] ld_retired & st_retired: 1.0
+2025-07-06 19:33:44,494 [INFO] ======= END =======
+2025-07-06 19:33:44,540 [INFO] === Event Importance ===
+2025-07-06 19:33:44,541 [INFO] bus_cycles: 6.0 (mean: 3320589343.0, var: 1.0595784580016888e+17, sim: 6.0)
+2025-07-06 19:33:44,541 [INFO] cpu_cycles: 19.0 (mean: 3319003613.0, var: 1.058256439735609e+17, sim: 4.0)
+2025-07-06 19:33:44,541 [INFO] inst_cache_thrott_occ: 22.0 (mean: 1447410048.0, var: 2.3578936999356324e+16, sim: 4.0)
+2025-07-06 19:33:44,541 [INFO] bus_access: 26.0 (mean: 52232599.0, var: 198975771373883.34, sim: 6.0)
+2025-07-06 19:33:44,541 [INFO] attr_perf_counter_impact_ev1: 27.0 (mean: 328241590.5, var: 2.5939478648953004e+16, sim: 4.0)
+2025-07-06 19:33:44,541 [INFO] bus_access_ld: 29.0 (mean: 35298663.25, var: 134851069785552.25, sim: 6.0)
+2025-07-06 19:33:44,541 [INFO] read_alloc_mode: 30.0 (mean: 50912501.25, var: 94152266453106.25, sim: 6.0)
+2025-07-06 19:33:44,541 [INFO] bus_access_st: 37.0 (mean: 16933935.75, var: 6218943032560.25, sim: 6.0)
+2025-07-06 19:33:44,541 [INFO] inst_retired: 41.5 (mean: 1430883627.25, var: 6092935793915.583, sim: 3.0)
+2025-07-06 19:33:44,541 [INFO] dwr_pipe_stall: 42.0 (mean: 25695815.5, var: 133319465365915.67, sim: 4.0)
+2025-07-06 19:33:44,542 [INFO] l1i_cache: 44.5 (mean: 932005380.25, var: 1944651253020.9167, sim: 3.0)
+2025-07-06 19:33:44,542 [INFO] attr_perf_counter_impact_ev0: 45.0 (mean: 53035665.0, var: 1276380458168.6667, sim: 4.0)
+2025-07-06 19:33:44,542 [INFO] mem_access: 47.5 (mean: 689629054.25, var: 457775654778.25, sim: 3.0)
+2025-07-06 19:33:44,542 [INFO] l2d_cache_refill: 51.0 (mean: 7049492.75, var: 8260070590366.25, sim: 4.0)
+2025-07-06 19:33:44,542 [INFO] attr_perf_counter_impact_ev2: 51.0 (mean: 9705022.75, var: 4235379980290.9165, sim: 4.0)
+2025-07-06 19:33:44,542 [INFO] ld_retired: 53.5 (mean: 367670646.0, var: 251486516456.66666, sim: 3.0)
+2025-07-06 19:33:44,542 [INFO] cond_br_exec: 59.5 (mean: 206004521.25, var: 220514871980.91666, sim: 3.0)
+2025-07-06 19:33:44,542 [INFO] br_pred: 60.5 (mean: 246490565.75, var: 356307590854.25, sim: 2.0)
+2025-07-06 19:33:44,542 [INFO] st_retired: 60.5 (mean: 299504229.0, var: 37838433756.666664, sim: 3.0)
+2025-07-06 19:33:44,542 [INFO] br_mis_pred: 62.0 (mean: 7093092.0, var: 954575285.3333334, sim: 6.0)
+2025-07-06 19:33:44,542 [INFO] attr_perf_counter_impact_ev4: 62.5 (mean: 69275034.25, var: 123257931382.91667, sim: 3.0)
+2025-07-06 19:33:44,542 [INFO] br_immed_retired: 63.5 (mean: 229653264.5, var: 275208063037.6667, sim: 2.0)
+2025-07-06 19:33:44,543 [INFO] l2d_cache_wb: 64.0 (mean: 3806200.25, var: 276081984979.5833, sim: 4.0)
+2025-07-06 19:33:44,543 [INFO] l1d_cache: 69.5 (mean: 687210283.75, var: 67854711255.583336, sim: 1.0)
+2025-07-06 19:33:44,543 [INFO] pc_write_retired: 69.5 (mean: 205056699.0, var: 108553801480.66667, sim: 2.0)
+2025-07-06 19:33:44,543 [INFO] l1d_cache_reffill: 74.0 (mean: 4004895.0, var: 2363619446.6666665, sim: 4.0)
+2025-07-06 19:33:44,543 [INFO] cond_br_mispred: 74.0 (mean: 6676944.75, var: 1215188296.25, sim: 4.0)
+2025-07-06 19:33:44,543 [INFO] ext_mem_req: 77.5 (mean: 20798270.5, var: 2006735776.3333333, sim: 3.0)
+2025-07-06 19:33:44,543 [INFO] l2d_cache: 80.5 (mean: 23510908.75, var: 13041897146.916666, sim: 2.0)
+2025-07-06 19:33:44,543 [INFO] l1d_tlb_refill: 85.0 (mean: 147473.25, var: 7865012.25, sim: 4.0)
+2025-07-06 19:33:44,543 [INFO] l1d_cache_wb: 85.5 (mean: 7611580.5, var: 3098484217.6666665, sim: 2.0)
+2025-07-06 19:33:44,543 [INFO] ent_read_alloc_mode: 86.0 (mean: 7851.0, var: 37728.666666666664, sim: 6.0)
+2025-07-06 19:33:44,543 [INFO] unaligned_ldst_retired: 90.0 (mean: 1571252.0, var: 8961.333333333334, sim: 4.0)
+2025-07-06 19:33:44,544 [INFO] ind_br_mispred_addr_miscomp: 90.0 (mean: 54961.5, var: 3966009.6666666665, sim: 4.0)
+2025-07-06 19:33:44,544 [INFO] ind_br_mispred: 90.0 (mean: 54961.5, var: 3966009.6666666665, sim: 4.0)
+2025-07-06 19:33:44,544 [INFO] l1i_tlb_refill: 93.0 (mean: 44740.5, var: 2945127.0, sim: 4.0)
+2025-07-06 19:33:44,544 [INFO] line_fill_pref: 96.5 (mean: 3600160.25, var: 1243112909.5833333, sim: 2.0)
+2025-07-06 19:33:44,544 [INFO] non_cache_ext_mem_req: 98.0 (mean: 4934786.5, var: 15712233496.333334, sim: 0.0)
+2025-07-06 19:33:44,544 [INFO] l1i_cache_refill: 101.5 (mean: 6420106.25, var: 255344660.25, sim: 1.0)
+2025-07-06 19:33:44,544 [INFO] br_indirect_spec: 111.5 (mean: 2054271.0, var: 43596.666666666664, sim: 1.0)
+2025-07-06 19:33:44,544 [INFO] exc_return: 117.5 (mean: 118165.5, var: 1129.6666666666667, sim: 1.0)
+2025-07-06 19:33:44,544 [INFO] exc_irq: 120.5 (mean: 101911.5, var: 85.66666666666667, sim: 1.0)
+2025-07-06 19:33:44,544 [INFO] exc_taken: 123.5 (mean: 17069.75, var: 534.25, sim: 1.0)
+2025-07-06 19:33:44,544 [INFO] ======= END =======
+2025-07-06 19:33:44,545 [INFO] [FE] 🛈 Main links: 12
+2025-07-06 19:33:44,545 [INFO] [FE] ⛓️‍💥 Component links: 5
+2025-07-06 19:33:44,545 [INFO] [FE] ⛓️‍💥 Component links: 5
+2025-07-06 19:33:44,546 [INFO] [FE] ⛓️‍💥 Component links: 4
+2025-07-06 19:33:44,546 [INFO] [FE] ⛓️‍💥 Component links: 3
+2025-07-06 19:33:44,547 [INFO] [FE] ⛓️‍💥 Component links: 2
+2025-07-06 19:33:44,547 [INFO] [FE] ⛓️‍💥 Component links: 7
+2025-07-06 19:33:44,548 [INFO] [FE] ⛓️‍💥 Component links: 4
+2025-07-06 19:33:44,548 [INFO] [FE] ⛓️‍💥 Component links: 5
+2025-07-06 19:33:44,548 [INFO] [FE] ⛓️‍💥 Component links: 2
+2025-07-06 19:33:44,549 [INFO] [FE] ⛓️‍💥 Component links: 2
+2025-07-06 19:33:44,549 [INFO] [FE] ⛓️‍💥 Component links: 3
+2025-07-06 19:33:44,550 [INFO] [FE] ⛓️‍💥 Component links: 1
+2025-07-06 19:33:44,551 [INFO] === Representative Events ===
+2025-07-06 19:33:44,551 [INFO] Component 1: attr_perf_counter_impact_ev1
+2025-07-06 19:33:44,551 [INFO] Component 2: inst_cache_thrott_occ
+2025-07-06 19:33:44,551 [INFO] Component 3: inst_retired
+2025-07-06 19:33:44,551 [INFO] Component 4: br_pred
+2025-07-06 19:33:44,551 [INFO] Component 5: l1d_cache
+2025-07-06 19:33:44,551 [INFO] Component 6: bus_cycles
+2025-07-06 19:33:44,551 [INFO] Component 7: l1i_cache
+2025-07-06 19:33:44,551 [INFO] Component 8: cpu_cycles
+2025-07-06 19:33:44,551 [INFO] Component 9: l1i_cache_refill
+2025-07-06 19:33:44,551 [INFO] Component 10: exc_return
+2025-07-06 19:33:44,551 [INFO] Component 11: l2d_cache
+2025-07-06 19:33:44,551 [INFO] Component 12: non_cache_ext_mem_req
+2025-07-06 19:33:44,551 [INFO] ======= END =======
+2025-07-06 19:33:45,756 [INFO] ====== ML Relevant Features by SFS ====== 
+2025-07-06 19:33:45,757 [INFO] #### Filtered Data #### 
+ [[-0.50193366 -0.50193366 -0.85074488  0.17348111 -0.22880805 -0.4729344 ]
+ [-0.63567918 -0.63567918 -0.4012808  -0.2943445  -0.29766268 -0.45613228]
+ [ 2.02909913  2.02909913  1.78278172 -0.90168325 -0.35067252  2.23505319]
+ [ 2.02562316  2.02562316  1.78278172 -0.90101663 -0.35064474  2.23493936]
+ [-0.8381227  -0.8381227  -0.84741552  2.63802162  1.89813205 -0.4729344 ]
+ [ 0.40833736  0.40833736 -0.40461016 -0.41302408 -0.31392885 -0.38369874]
+ [ 0.33724057  0.33724057  1.04033364 -0.27806346 -0.2964461  -0.37662955]
+ [-0.27283804 -0.27283804 -0.32470543 -0.21600739 -0.28917298 -0.46653685]
+ [-0.07208352 -0.07208352  0.74402028 -0.32302707 -0.30158636 -0.42412173]
+ [-0.83293067 -0.83293067 -0.85074488  0.46002868 -0.13082904 -0.4729344 ]
+ [-0.81887944 -0.81887944 -0.85074488  0.02029999 -0.22115463 -0.4729344 ]
+ [-0.83421079 -0.83421079 -0.85074488 -0.36682261 -0.31132239 -0.4729344 ]
+ [-0.5020268  -0.5020268  -0.85074488  0.17316108 -0.2288118  -0.4729344 ]
+ [-0.63571302 -0.63571302 -0.4012808  -0.2957553  -0.29779487 -0.45613228]
+ [ 2.02751818  2.02751818  1.78278172 -0.90138465 -0.35066048  2.23469461]
+ [ 2.0280235   2.0280235   1.78278172 -0.90149824 -0.35066494  2.23462631]
+ [-0.83812267 -0.83812267 -0.84741552  3.67104852  4.78339914 -0.4729344 ]
+ [ 0.42026347  0.42026347 -0.34801098 -0.41920453 -0.31457165 -0.37962912]
+ [ 0.33766791  0.33766791  1.04033364 -0.27754691 -0.29632182 -0.37687999]
+ [-0.2729705  -0.2729705  -0.32470543 -0.21526637 -0.28907408 -0.46671898]
+ [-0.07194131 -0.07194131  0.73403219 -0.32686941 -0.30203303 -0.42341595]
+ [-0.83293416 -0.83293416 -0.85074488  0.44982387 -0.13479464 -0.4729344 ]
+ [-0.81875176 -0.81875176 -0.85074488  0.00938715 -0.22274359 -0.4729344 ]
+ [-0.83421408 -0.83421408 -0.85074488 -0.36698241 -0.31134795 -0.4729344 ]
+ [-0.50187833 -0.50187833 -0.85074488  0.17308183 -0.22882555 -0.4729344 ]
+ [-0.63567949 -0.63567949 -0.4012808  -0.29369224 -0.29756845 -0.45617781]
+ [ 2.02540652  2.02540652  1.78278172 -0.90095902 -0.35064309  2.23475722]
+ [ 2.0242125   2.0242125   1.78278172 -0.90072502 -0.3506331   2.23473446]
+ [-0.83812263 -0.83812263 -0.84741552  2.8479272   2.60399893 -0.4729344 ]
+ [ 0.41818275  0.41818275 -0.35134034 -0.41799878 -0.31445976 -0.38129112]
+ [ 0.33891447  0.33891447  1.04033364 -0.27902106 -0.29649978 -0.37662955]
+ [-0.27312556 -0.27312556 -0.32470543 -0.21519047 -0.28908249 -0.46671898]
+ [-0.07221334 -0.07221334  0.73736155 -0.32127043 -0.30140782 -0.4240762 ]
+ [-0.83293079 -0.83293079 -0.85074488  0.4514958  -0.13409566 -0.4729344 ]
+ [-0.81897645 -0.81897645 -0.85074488  0.0267948  -0.21987373 -0.4729344 ]
+ [-0.83421066 -0.83421066 -0.85074488 -0.36719782 -0.31139351 -0.4729344 ]]
+2025-07-06 19:33:45,757 [INFO] #### Feature Indices #### 
+ [0 1 6 7 8 9]
+2025-07-06 19:33:45,757 [INFO] ====== END ====== 
+2025-07-06 19:33:45,765 [INFO] [FE] PCA Column: PC1
+2025-07-06 19:33:45,766 [INFO] [FE] PCA Column: PC2
+2025-07-06 19:33:45,788 [INFO] === Top 8 Events by Contribution ===
+2025-07-06 19:33:45,789 [INFO] exc_return: 4 (avg. contribution: 4.510956841784728)
+2025-07-06 19:33:45,789 [INFO] bus_cycles: 4 (avg. contribution: 3.9769167843353466)
+2025-07-06 19:33:45,789 [INFO] cpu_cycles: 4 (avg. contribution: 3.9754777008321547)
+2025-07-06 19:33:45,789 [INFO] l1i_cache_refill: 4 (avg. contribution: 1.5756826973508575)
+2025-07-06 19:33:45,789 [INFO] non_cache_ext_mem_req: 4 (avg. contribution: 1.5138531628727696)
+2025-07-06 19:33:45,789 [INFO] l2d_cache: 4 (avg. contribution: 1.4696548396604594)
+2025-07-06 19:33:45,789 [INFO] attr_perf_counter_impact_ev1: 4 (avg. contribution: 1.2866664454779977)
+2025-07-06 19:33:45,789 [INFO] br_pred: 4 (avg. contribution: 1.1063593559902882)
+2025-07-06 19:33:45,789 [INFO] ======= END =======
+2025-07-06 19:33:45,811 [INFO] === PCA Info === 
+2025-07-06 19:33:45,812 [INFO] #### Transformed #### 
+ [[-9.79286569e-01 -5.57911899e-01  2.97931691e-01 -2.26001032e-01
+   1.30358393e-01]
+ [-7.19764738e-01 -8.38896558e-01  1.20184284e-01  1.53832650e-01
+  -2.28664483e-01]
+ [ 4.31295646e+00  1.14095774e+00  6.91093056e-01  6.67144061e-02
+  -1.24646566e-02]
+ [ 4.30924824e+00  1.13987597e+00  6.91878275e-01  6.99422242e-02
+  -1.32498097e-02]
+ [-2.74276229e+00  2.25031348e+00  1.53319568e-02  8.64022268e-02
+   3.29510911e-01]
+ [ 3.83383430e-01 -4.64153226e-01 -7.91748242e-02 -7.91437307e-01
+   6.73821522e-02]
+ [ 9.13781782e-01 -1.81183677e-01 -8.47913189e-01  2.87628743e-01
+   5.23777337e-02]
+ [-3.62904440e-01 -6.34198088e-01 -2.77534058e-02 -1.18100648e-01
+  -5.09817664e-02]
+ [ 3.74061490e-01 -4.38361870e-01 -6.21406206e-01  4.35232020e-01
+  -1.04342648e-01]
+ [-1.43106987e+00 -4.65294231e-01  3.64350287e-01  1.01866059e-01
+   1.49180109e-01]
+ [-1.23959153e+00 -7.62971299e-01  3.81317951e-01  3.93878613e-02
+  -9.79495469e-02]
+ [-1.09537295e+00 -1.04452218e+00  4.05108013e-01  1.14787190e-02
+  -3.18302713e-01]
+ [-9.79265618e-01 -5.58123152e-01  2.97961223e-01 -2.25962664e-01
+   1.30099522e-01]
+ [-7.19270665e-01 -8.39762813e-01  1.20234658e-01  1.53677495e-01
+  -2.29592059e-01]
+ [ 4.31113413e+00  1.14035830e+00  6.91172415e-01  6.80767399e-02
+  -1.27977635e-02]
+ [ 4.31164112e+00  1.14047746e+00  6.90981711e-01  6.75760117e-02
+  -1.26877814e-02]
+ [-3.88369455e+00  5.01558482e+00 -4.49609365e-01 -2.50622153e-01
+  -8.80945811e-01]
+ [ 4.24677063e-01 -4.52893990e-01 -1.09293329e-01 -7.62767727e-01
+   6.44873691e-02]
+ [ 9.13876063e-01 -1.80724140e-01 -8.48278078e-01  2.87208034e-01
+   5.28374650e-02]
+ [-3.63401252e-01 -6.33843845e-01 -2.79104458e-02 -1.17949456e-01
+  -5.05525555e-02]
+ [ 3.71491907e-01 -4.42002190e-01 -6.15223971e-01  4.27975898e-01
+  -1.06282627e-01]
+ [-1.42644424e+00 -4.73772399e-01  3.65120923e-01  1.01034256e-01
+   1.44587186e-01]
+ [-1.23523355e+00 -7.69947908e-01  3.81694738e-01  3.79283278e-02
+  -1.04602377e-01]
+ [-1.09531359e+00 -1.04462820e+00  4.05115227e-01  1.14624458e-02
+  -3.18400441e-01]
+ [-9.79088314e-01 -5.58115276e-01  2.97925991e-01 -2.26107573e-01
+   1.30105802e-01]
+ [-7.20038220e-01 -8.38492657e-01  1.20118727e-01  1.53897717e-01
+  -2.28259722e-01]
+ [ 4.30893311e+00  1.13975740e+00  6.91768415e-01  7.00857767e-02
+  -1.32719200e-02]
+ [ 4.30766476e+00  1.13939438e+00  6.92052799e-01  7.12008203e-02
+  -1.35397936e-02]
+ [-3.00696633e+00  2.90403203e+00 -9.77766967e-02 -2.37694491e-03
+   2.88880076e-03]
+ [ 4.19941023e-01 -4.54098852e-01 -1.08476347e-01 -7.63570985e-01
+   6.48355662e-02]
+ [ 9.15775672e-01 -1.81051191e-01 -8.48325233e-01  2.85968316e-01
+   5.23345492e-02]
+ [-3.63577869e-01 -6.33873207e-01 -2.78700009e-02 -1.17795266e-01
+  -5.05486377e-02]
+ [ 3.70303616e-01 -4.38361017e-01 -6.17749847e-01  4.31011252e-01
+  -1.02926088e-01]
+ [-1.42721267e+00 -4.72344383e-01  3.64986259e-01  1.01159616e-01
+   1.45307468e-01]
+ [-1.24229661e+00 -7.58570323e-01  3.81046929e-01  4.02188045e-02
+  -9.42237570e-02]
+ [-1.09522283e+00 -1.04477644e+00  4.05124641e-01  1.14352187e-02
+  -3.18521865e-01]
+ [-1.75004917e+00  2.32805773e-01  2.96321187e-01  1.36378784e-01
+   6.63796303e-01]
+ [-7.35282469e-01 -8.30426907e-01  1.04273349e-01  1.50868751e-01
+  -2.09047845e-01]
+ [ 2.52896496e+00  6.56943704e-02 -1.62493085e+00 -3.54710847e-01
+   1.10769821e-01]
+ [ 2.52787722e+00  6.53468479e-02 -1.62466072e+00 -3.53729465e-01
+   1.10487579e-01]
+ [-2.96513389e+00  2.64329649e+00 -1.58535454e-02  1.37934687e-01
+   5.99364183e-01]
+ [ 7.48967187e-02 -5.05408570e-01 -1.27393634e-01 -5.46405853e-01
+   6.97534769e-02]
+ [ 8.61928730e-01 -1.91124109e-01 -9.37285817e-01  2.55279618e-01
+   8.58527642e-02]
+ [-3.86285600e-01 -6.02470664e-01 -3.53666301e-02 -1.13429072e-01
+  -1.54347540e-02]
+ [ 3.41076980e-01 -4.41679829e-01 -6.61030432e-01  4.13275106e-01
+  -8.10021597e-02]
+ [-1.78512587e+00  1.51099438e-01  3.18473391e-01  1.91359953e-01
+   6.10835035e-01]
+ [-1.46195289e+00 -3.85423659e-01  3.56397637e-01  1.03269163e-01
+   2.25058811e-01]
+ [-1.09200590e+00 -1.04958575e+00  4.05316827e-01  1.01992896e-02
+  -3.23617419e-01]]
+2025-07-06 19:33:45,813 [INFO] #### Explained Var #### 
+ [0.68891643 0.23458453 0.05263801 0.01355306 0.01030797]
+2025-07-06 19:33:45,819 [INFO] #### Top Features #### 
+                   PC1       PC2       PC3       PC4       PC5
+ev_mean      0.472632  0.196270  0.124829  0.438836  0.173022
+ev_value     0.472632  0.196270  0.124829  0.438836  0.173022
+ev_median    0.448994  0.155223  0.545857  0.688325  0.050584
+ev_IQR       0.398814  0.303158  0.806165  0.305069  0.077937
+ev_skewness  0.360568  0.550825  0.015396  0.152925  0.736858
+ev_kurtosis  0.250158  0.709612  0.144001  0.156848  0.623325
+2025-07-06 19:33:45,821 [INFO] #### EV name: attr_perf_counter_impact_ev1 ####
+2025-07-06 19:33:45,821 [INFO]          PC1       PC2          scenario                       ev_name  contribution
+0  -0.979287 -0.557912    cache_w-C3-W1M  attr_perf_counter_impact_ev1      1.127062
+12 -0.979266 -0.558123  cache_w-C3-W256K  attr_perf_counter_impact_ev1      1.127148
+24 -0.979088 -0.558115  cache_w-C3-W512K  attr_perf_counter_impact_ev1      1.126990
+36 -1.750049  0.232806              solo  attr_perf_counter_impact_ev1      1.765466
+2025-07-06 19:33:45,830 [INFO] #### EV name: br_pred ####
+2025-07-06 19:33:45,830 [INFO]          PC1       PC2          scenario  ev_name  contribution
+1  -0.719765 -0.838897    cache_w-C3-W1M  br_pred      1.105355
+13 -0.719271 -0.839763  cache_w-C3-W256K  br_pred      1.105691
+25 -0.720038 -0.838493  cache_w-C3-W512K  br_pred      1.105226
+37 -0.735282 -0.830427              solo  br_pred      1.109166
+2025-07-06 19:33:45,842 [INFO] #### EV name: bus_cycles ####
+2025-07-06 19:33:45,842 [INFO]          PC1       PC2          scenario     ev_name  contribution
+2   4.312956  1.140958    cache_w-C3-W1M  bus_cycles      4.461320
+14  4.311134  1.140358  cache_w-C3-W256K  bus_cycles      4.459405
+26  4.308933  1.139757  cache_w-C3-W512K  bus_cycles      4.457124
+38  2.528965  0.065694              solo  bus_cycles      2.529818
+2025-07-06 19:33:45,852 [INFO] #### EV name: cpu_cycles ####
+2025-07-06 19:33:45,852 [INFO]          PC1       PC2          scenario     ev_name  contribution
+3   4.309248  1.139876    cache_w-C3-W1M  cpu_cycles      4.457459
+15  4.311641  1.140477  cache_w-C3-W256K  cpu_cycles      4.459926
+27  4.307665  1.139394  cache_w-C3-W512K  cpu_cycles      4.455805
+39  2.527877  0.065347              solo  cpu_cycles      2.528722
+2025-07-06 19:33:45,862 [INFO] #### EV name: exc_return ####
+2025-07-06 19:33:45,862 [INFO]          PC1       PC2          scenario     ev_name  contribution
+4  -2.742762  2.250313    cache_w-C3-W1M  exc_return      3.547768
+16 -3.883695  5.015585  cache_w-C3-W256K  exc_return      6.343436
+28 -3.006966  2.904032  cache_w-C3-W512K  exc_return      4.180341
+40 -2.965134  2.643296              solo  exc_return      3.972283
+2025-07-06 19:33:45,874 [INFO] #### EV name: inst_cache_thrott_occ ####
+2025-07-06 19:33:45,874 [INFO]          PC1       PC2          scenario                ev_name  contribution
+5   0.383383 -0.464153    cache_w-C3-W1M  inst_cache_thrott_occ      0.602014
+17  0.424677 -0.452894  cache_w-C3-W256K  inst_cache_thrott_occ      0.620857
+29  0.419941 -0.454099  cache_w-C3-W512K  inst_cache_thrott_occ      0.618511
+41  0.074897 -0.505409              solo  inst_cache_thrott_occ      0.510928
+2025-07-06 19:33:45,884 [INFO] #### EV name: inst_retired ####
+2025-07-06 19:33:45,884 [INFO]          PC1       PC2          scenario       ev_name  contribution
+6   0.913782 -0.181184    cache_w-C3-W1M  inst_retired      0.931571
+18  0.913876 -0.180724  cache_w-C3-W256K  inst_retired      0.931574
+30  0.915776 -0.181051  cache_w-C3-W512K  inst_retired      0.933501
+42  0.861929 -0.191124              solo  inst_retired      0.882864
+2025-07-06 19:33:45,894 [INFO] #### EV name: l1d_cache ####
+2025-07-06 19:33:45,894 [INFO]          PC1       PC2          scenario    ev_name  contribution
+7  -0.362904 -0.634198    cache_w-C3-W1M  l1d_cache      0.730689
+19 -0.363401 -0.633844  cache_w-C3-W256K  l1d_cache      0.730629
+31 -0.363578 -0.633873  cache_w-C3-W512K  l1d_cache      0.730742
+43 -0.386286 -0.602471              solo  l1d_cache      0.715673
+2025-07-06 19:33:45,905 [INFO] #### EV name: l1i_cache ####
+2025-07-06 19:33:45,905 [INFO]          PC1       PC2          scenario    ev_name  contribution
+8   0.374061 -0.438362    cache_w-C3-W1M  l1i_cache      0.576267
+20  0.371492 -0.442002  cache_w-C3-W256K  l1i_cache      0.577384
+32  0.370304 -0.438361  cache_w-C3-W512K  l1i_cache      0.573834
+44  0.341077 -0.441680              solo  l1i_cache      0.558045
+2025-07-06 19:33:45,914 [INFO] #### EV name: l1i_cache_refill ####
+2025-07-06 19:33:45,914 [INFO]          PC1       PC2          scenario           ev_name  contribution
+9  -1.431070 -0.465294    cache_w-C3-W1M  l1i_cache_refill      1.504812
+21 -1.426444 -0.473772  cache_w-C3-W256K  l1i_cache_refill      1.503065
+33 -1.427213 -0.472344  cache_w-C3-W512K  l1i_cache_refill      1.503345
+45 -1.785126  0.151099              solo  l1i_cache_refill      1.791509
+2025-07-06 19:33:45,927 [INFO] #### EV name: l2d_cache ####
+2025-07-06 19:33:45,927 [INFO]          PC1       PC2          scenario    ev_name  contribution
+10 -1.239592 -0.762971    cache_w-C3-W1M  l2d_cache      1.455580
+22 -1.235234 -0.769948  cache_w-C3-W256K  l2d_cache      1.455549
+34 -1.242297 -0.758570  cache_w-C3-W512K  l2d_cache      1.455586
+46 -1.461953 -0.385424              solo  l2d_cache      1.511905
+2025-07-06 19:33:45,938 [INFO] #### EV name: non_cache_ext_mem_req ####
+2025-07-06 19:33:45,938 [INFO]          PC1       PC2          scenario                ev_name  contribution
+11 -1.095373 -1.044522    cache_w-C3-W1M  non_cache_ext_mem_req      1.513562
+23 -1.095314 -1.044628  cache_w-C3-W256K  non_cache_ext_mem_req      1.513592
+35 -1.095223 -1.044776  cache_w-C3-W512K  non_cache_ext_mem_req      1.513628
+47 -1.092006 -1.049586              solo  non_cache_ext_mem_req      1.514631
+2025-07-06 19:33:45,951 [INFO] #### Top Events #### 
+                          ev_name  frequency  avg_contribution
+4                     exc_return          4          4.510957
+2                     bus_cycles          4          3.976917
+3                     cpu_cycles          4          3.975478
+9               l1i_cache_refill          4          1.575683
+11         non_cache_ext_mem_req          4          1.513853
+10                     l2d_cache          4          1.469655
+0   attr_perf_counter_impact_ev1          4          1.286666
+1                        br_pred          4          1.106359
+2025-07-06 19:33:45,951 [INFO] ==== END ====

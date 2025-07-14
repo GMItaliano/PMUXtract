@@ -1,0 +1,158 @@
+{
+  "mibench": {
+    "linux_ps_1000_s_10000": {
+      "qsort_small_en-perf": {
+        "representative_events": [
+          "bus_cycles",
+          "read_alloc_mode",
+          "inst_retired",
+          "br_immed_retired",
+          "bus_access",
+          "cpu_cycles",
+          "l1i_cache_refill",
+          "l1i_cache",
+          "line_fill_pref",
+          "l2d_cache",
+          "mem_access",
+          "l1d_cache",
+          "cond_br_exec",
+          "br_indirect_spec",
+          "unaligned_ldst_retired",
+          "ent_read_alloc_mode"
+        ],
+        "ml_feat_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          7
+        ],
+        "pca_explained_var": [
+          0.8749023586266637,
+          0.10883653480804827,
+          0.011394420709791015,
+          0.0037956917165065038,
+          0.0010709941389907395
+        ],
+        "pca_top_events": [
+          {
+            "ev_name": "bus_cycles",
+            "frequency": 4,
+            "avg_contribution": 5.333413932598541
+          },
+          {
+            "ev_name": "cpu_cycles",
+            "frequency": 4,
+            "avg_contribution": 5.330478301245271
+          },
+          {
+            "ev_name": "unaligned_ldst_retired",
+            "frequency": 4,
+            "avg_contribution": 2.420207422049504
+          },
+          {
+            "ev_name": "ent_read_alloc_mode",
+            "frequency": 4,
+            "avg_contribution": 2.2034958495500256
+          },
+          {
+            "ev_name": "inst_retired",
+            "frequency": 4,
+            "avg_contribution": 2.197037926965281
+          },
+          {
+            "ev_name": "br_indirect_spec",
+            "frequency": 4,
+            "avg_contribution": 1.9358494140488456
+          },
+          {
+            "ev_name": "read_alloc_mode",
+            "frequency": 4,
+            "avg_contribution": 1.9178592362149325
+          },
+          {
+            "ev_name": "line_fill_pref",
+            "frequency": 4,
+            "avg_contribution": 1.5590476319554785
+          }
+        ]
+      }
+    },
+    "linux_ps_100_s_100000": {
+      "qsort_small_en-perf": {
+        "representative_events": [
+          "attr_perf_counter_impact_ev1",
+          "inst_cache_thrott_occ",
+          "inst_retired",
+          "br_pred",
+          "l1d_cache",
+          "bus_cycles",
+          "l1i_cache",
+          "cpu_cycles",
+          "l1i_cache_refill",
+          "exc_return",
+          "l2d_cache",
+          "non_cache_ext_mem_req"
+        ],
+        "ml_feat_indices": [
+          0,
+          1,
+          6,
+          7,
+          8,
+          9
+        ],
+        "pca_explained_var": [
+          0.6889164251908445,
+          0.2345845318602475,
+          0.05263800912658748,
+          0.013553062448781284,
+          0.010307971373539048
+        ],
+        "pca_top_events": [
+          {
+            "ev_name": "exc_return",
+            "frequency": 4,
+            "avg_contribution": 4.510956841784728
+          },
+          {
+            "ev_name": "bus_cycles",
+            "frequency": 4,
+            "avg_contribution": 3.9769167843353466
+          },
+          {
+            "ev_name": "cpu_cycles",
+            "frequency": 4,
+            "avg_contribution": 3.9754777008321547
+          },
+          {
+            "ev_name": "l1i_cache_refill",
+            "frequency": 4,
+            "avg_contribution": 1.5756826973508575
+          },
+          {
+            "ev_name": "non_cache_ext_mem_req",
+            "frequency": 4,
+            "avg_contribution": 1.5138531628727696
+          },
+          {
+            "ev_name": "l2d_cache",
+            "frequency": 4,
+            "avg_contribution": 1.4696548396604594
+          },
+          {
+            "ev_name": "attr_perf_counter_impact_ev1",
+            "frequency": 4,
+            "avg_contribution": 1.2866664454779977
+          },
+          {
+            "ev_name": "br_pred",
+            "frequency": 4,
+            "avg_contribution": 1.1063593559902882
+          }
+        ]
+      }
+    }
+  }
+}
