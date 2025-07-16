@@ -7,9 +7,9 @@ from datetime import datetime
 from collections import defaultdict
 import logging
 import glob
+import shutil
 
 # Feature Selection
-import seaborn as sns # for correlation matrix
 import networkx as nx
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
@@ -26,8 +26,8 @@ project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.append(project_root)
 
 from arch.arm.pmuv3 import pmu
-import organize
-import data_feats
+from . import organize
+from . import data_feats
 
 PRINT_FLAG = 0
 
@@ -47,11 +47,28 @@ class feature_extraction:
         self.fe_config = {}
 
     def init_feat_extraction(self, paths, config):
-        self.main_dir = os.path.join(paths["root_dir"], "framework-ml-perf/feature_extraction") 
-        self.wrk_dir = os.path.join(paths["root_dir"], "framework-ml-perf/wrkdir") 
-        self.res_dir = os.path.join(self.main_dir, "results")
         self.pmu = pmu() 
         self.fe_config = config
+        
+        if not paths["framework"]:
+            self.main_dir = os.path.join(paths["root_dir"], "framework-ml-perf/ExtractAI")
+        else:
+            self.main_dir = paths["root_dir"]
+
+        if os.path.exists(paths["res_dir"]):
+            self.res_dir = paths["res_dir"]
+        else:
+            self.res_dir = os.path.join(self.main_dir, "results")
+        
+        if os.path.exists(paths["wrk_dir"]):
+            self.wrk_dir = paths["wrk_dir"]
+            return 1
+        elif paths["wrk_dir"] == "" and paths["framework"]:
+            self.wrk_dir = os.path.join(paths["root_dir"], "framework-ml-perf/wrkdir")
+        else:
+            print(f"[FE] ❗ Error: Work directory {paths['wrk_dir']} does not exist or Not enabled the framework. Please check the configuration.")   
+            return 0
+
     
 
 ####################################
@@ -382,9 +399,9 @@ class feature_extraction:
 
     def ml_combined(self, data, target, n_features_to_select=None): 
 
-        mi_data, _ = self.mi_application(data, target, n_features_to_select=(n_features_to_select[0] if n_features_to_select else 4) , log_file=log_file) 
+        mi_data, _ = self.mi_application(data, target, n_features_to_select=(n_features_to_select[0] if n_features_to_select else 4)) 
 
-        final_data, final_indices = self.sfs_application(mi_data, target, n_features_to_select=(n_features_to_select[1] if n_features_to_select else 2), log_file=log_file)
+        final_data, final_indices = self.sfs_application(mi_data, target, n_features_to_select=(n_features_to_select[1] if n_features_to_select else 2))
 
         return final_data, final_indices
 
@@ -518,7 +535,7 @@ class feature_extraction:
             result_list.append(value)
 
 
-        if not use_complete_data:                           
+        if not use_complete_data and isinstance(filtered_data, pd.DataFrame):                           
             ev_name = filtered_data.columns.tolist()
             top_features = self.compute_feature_importance(pca, ev_name)
         else:
@@ -537,7 +554,6 @@ class feature_extraction:
             cols_to_display = ["ev_name"] + column_names[:pcs_count] + ["contribution"]
             print("[FE] ✅ PCA Top events based on contribution:")
             print(top_events_ordered[cols_to_display])
-       
             agg_dict = {col: "mean" for col in column_names[:pcs_count]}                                    # Compute the mean for each column
             agg_dict["contribution"] = "mean"                                                               # Compute the mean for the contribution
             overall_importance = df_pca_result_filt.groupby("ev_name").agg(agg_dict).reset_index()          # Group by the event name and compute the mean
@@ -589,14 +605,12 @@ class feature_extraction:
                     if not os.path.isdir(subdir_path):
                         continue
 
-                    logging.info(f"[FE] Processing subdirectory: {sub_dirname} ⚙️")
+                    logging.info(f"[CURRENT FE PROCESS] Processing subdirectory: {sub_dirname} ⚙️")
                     corr_matrix, df_subdir= self.compute_subdirectory_correlation(subdir_path)
-                    # filt_row, filt_columns= df_subdir.shape
 
                     if corr_matrix is None:
                         continue
                     
-
                     ###################################### APPLYING FEATURE SELECTION ######################################
 
                     # Retrieve pairs of events with correlation above 0.8
@@ -723,8 +737,7 @@ class feature_extraction:
         Expects pm_files and bm_files to be lists of file paths.
         """
 
-        if pm_events.empty and pm_events.empty:
-
+        if pm_events.empty:
             logging.warning(f"Skipping {bench}/{vm}/{wl}/{itype}: No files found.")
             return
 
@@ -737,7 +750,6 @@ class feature_extraction:
         # ── Process PM Summary Files ─────────────────────────────
         if not pm_events.empty:
             counter_results = []
-            # ! >>>>>>>>>>>>>>>>>>>>>>>>>> TODO FIX this part to read the events directly from the nested groups!!!! <<<<<<<<<<<<<<<<<<<<<<<<<<<<< !
 
             for ev_index, ev_name in enumerate(pm_events):
                 
@@ -763,7 +775,6 @@ class feature_extraction:
             path_dir = os.path.join(self.res_dir, bench, vm, wl)
             output_path = os.path.join(path_dir, filename)
 
-            #_ = self.log_file_path(path_dir, filename)
             self.store_counter_info(counter_results, output_path)
 
             
@@ -772,10 +783,12 @@ class feature_extraction:
 ### Main Function to run the feature extraction ###
 ###################################################
 
-    def fe_main(self):
+    def fe_main(self, paths_flag=0):
 
-        parsed_dir = os.path.join(self.wrk_dir, "parsed_results")
-        organized_dir = os.path.join(self.wrk_dir, "organized_results")
+        if not paths_flag:
+            organized_dir = os.path.join(self.wrk_dir, "organized_results")
+        else:
+            organized_dir = self.wrk_dir
         
         if self.fe_config["use_expanded_feats"]:
             self.field_names = self.expanded_csv_field_names
@@ -786,17 +799,15 @@ class feature_extraction:
         if self.fe_config["clean_files"]:
             if os.path.exists(self.res_dir):
                 print(f"[FE] ❗ Deleting {self.res_dir} ❗")
-                os.system(f"rm -rf {self.res_dir}")
-
+                shutil.rmtree(self.res_dir)
                 os.makedirs(self.res_dir, exist_ok=True)
 
         log_dir = os.path.join(self.res_dir, "logs")
         logging = organize.setup_logging(log_dir)
 
         pm_data = []
-        bm_data = []
-
-        pm_data, bm_data = self.collect_org_dir(organized_dir)
+        
+        pm_data, _ = self.collect_org_dir(organized_dir)
 
         for bench in pm_data:
             for vm in pm_data[bench]:
@@ -834,7 +845,6 @@ if __name__ == "__main__":
     }
 
     fe_config = {                       # Adicionar um readme
-        #"organize_dir": False,
         "clean_files": True,            # quiem quiser apaga
         "use_expanded_feats": False,
         "use_complete_data": True,      # juntar com a anterior
