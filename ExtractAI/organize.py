@@ -63,9 +63,11 @@ def parse_filename(fname: str) -> dict:
 ### Organize Files 
 def setup_logging(log_dir, log_filename=None):
     os.makedirs(log_dir, exist_ok=True)
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     if log_filename is None:
-        timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         log_filename = f"feature_extraction_{timestamp}.log"
+    else:
+        log_filename = f"{log_filename}_{timestamp}.log"
     log_path = os.path.join(log_dir, log_filename)
     logging.basicConfig(
         level=logging.INFO,
