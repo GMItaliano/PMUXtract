@@ -54,13 +54,16 @@ The result is a reusable and extensible toolset for performance modeling, system
 
 ---
 
-## How to Use (Template)
-
-You can complete this part based on your file structure and scripts.
-
 ### 📦 Installation
 
 ```bash
 git clone https://github.com/<your-username>/extractai.git
-cd extractai
-pip install -r requirements.txt
+cd ExtractAI
+```
+Before running the framework, navigate to the Instructions/ directory and consult the instructions.md file for detailed guidance on configuring the environment and organizing the input data
+```bash
+cd Instructions
+less instructions.md
+```
+Make sure to prepare the config.yaml file and structure your profiling data accordingly before proceeding.
+
