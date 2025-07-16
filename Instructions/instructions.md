@@ -35,7 +35,7 @@ ExtractAI:
     pca_ev_extract: 8
 ```
 
-- If `wrk_dir` or `res_dir` is not defined, they default to `${root_dir}/wrkdir` and `${root_dir}/results`.
+- If `wrk_dir` or `res_dir` is not defined, they default to `${root_dir}/wrkdir` and `${root_dir}/ExtractAI/results`.
 - All paths must be absolute or relative to `root_dir`.
 
 ## 2. Organize the Input Data
