@@ -1,2 +1,4 @@
 ExtractAI/results
-ExtractAI/__pycache__/
+ExtractAI/__pycache__
+ExtractAI/helper/__pycache__
+arch/arm/__pycache__
