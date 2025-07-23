@@ -26,8 +26,8 @@ project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.append(project_root)
 
 from arch.arm.pmuv3 import pmu
-from . import organize
-from . import data_feats
+from ExtractAI import organize
+from ExtractAI import data_feats
 
 PRINT_FLAG = 0
 
@@ -688,6 +688,8 @@ class feature_extraction:
                         #"pca_top_features": pca_top_features,
                         "pca_top_events": pca_top_events
                     }
+
+                    organize.save_pca_table_as_image(pca_top_events, self.plot_path)
 
         return feat_extract_df_dict
     
