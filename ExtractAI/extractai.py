@@ -64,12 +64,10 @@ class feature_extraction:
         
         if os.path.exists(paths["wrk_dir"]):
             self.wrk_dir = paths["wrk_dir"]
-            return 1
         elif paths["wrk_dir"] == "" and paths["framework"]:
             self.wrk_dir = os.path.join(paths["root_dir"], "wrkdir")
         else:
             print(f"[FE] ❗ Error: Work directory {paths['wrk_dir']} does not exist or Not enabled the framework. Please check the configuration.")   
-            return 0
 
     
 
@@ -107,32 +105,6 @@ class feature_extraction:
 ###########################
 #### Helper Functions #####
 ###########################
-
-    def transform_scenario_data(self, scenario_name, scenario_data_list):
-        """
-        Transforms a list of DataFrames for a given scenario into a single-row DataFrame.
-        The resulting DataFrame has:
-        - Columns: ev_name (each event)
-        - One row: the mean ev_value for each event in that scenario.
-        """
-        if not scenario_data_list:
-            logging.warning(f"[WARNING] No data for {scenario_name}, skipping...")
-            return None
-
-        # Concatenate all DataFrames for the scenario
-        df = pd.concat(scenario_data_list, ignore_index=True)
-        # Ensure ev_value is numeric (should already be, but just in case)
-        df["ev_value"] = pd.to_numeric(df["ev_value"], errors="coerce")
-        # Drop ev_number since it's not needed
-        df.drop(columns=["ev_number"], inplace=True)
-
-        # Group by ev_name and take the mean of ev_value (if there are duplicates)
-        pivot_df = df.groupby("ev_name")["ev_value"].mean().to_frame().T  # single-row DataFrame
-
-        # Set the index to the scenario name
-        pivot_df.index = [scenario_name]
-
-        return pivot_df
     
 ### Understanding the correlation matrix ###
     
