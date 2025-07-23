@@ -1,8 +1,7 @@
 import os
 import yaml
 
-from ExtractAI.extract import feature_extraction
-
+from ExtractAI.extractai import feature_extraction
 
 def main():
     
@@ -21,6 +20,10 @@ def main():
         if "ExtractAI" not in config:
             raise KeyError("Missing required section: 'ExtractAI'")
 
+        print("Initializing Feature Extraction")
         extract = feature_extraction()
-        paths_flag = extract.init_feat_extraction(config["Paths"], config["ExtractAI"])
-        extract.fe_main(paths_flag)
+        extract.init_feat_extraction(config["Paths"], config["ExtractAI"])
+        extract.fe_main()
+
+if __name__ == "__main__":
+    main()
