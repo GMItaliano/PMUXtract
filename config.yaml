@@ -1,24 +1,23 @@
 Paths: {
     "framework": False,
     "root_dir":/home/goncalo/ML-perf/ExtractAI ,  # Root directory for the project, where the config.yaml is located
-    "wrk_dir": /home/goncalo/ML-perf/Interference-Profiler/framework-ml-perf/wrkdir/organized_results, # Directory for work files (files for the data to be used), if not set will use the root_dir
-    "res_dir": , # Directory for results, if not set will use the root_dir/results
+    "wrk_dir": /home/goncalo/ML-perf/organized_results/mibench/linux_ps_1000_s_10000/qsort_small_en-perf, # Directory for work files (files for the data to be used), if not set will use the root_dir
+    "res_dir": "", # Directory for results, if not set will use the root_dir/results
 }
 
 ExtractAI:
-    "clean_files": True,                # Clean files after extraction
-    "use_expanded_feats": False,        # Use expanded features
-    "use_complete_data": True,          # Use complete data for PCA use all the other events feats
-    "corr_threshold": 0.9,              # Correlation threshold
-    "machine_learning": {               # SFS and MI setup
-        "use_mi": False,                # Enable MI
-        "use_sfs": True,                # Enable SFS
-        "mi_feats": 0,                  # How many features to reduce to in MI 
-        "sfs_feats": 7,                 # How many features to reduce to in SFS
-    },
-    "pca": {
-        "use_pca": True,                # Enable PCA
-        "pca_feats": 5,                 # How many features to use in PCA
-        "pca_threshold": 0.9,           # PCA threshold
+    "clean_files": True                 # Clean files after extraction
+    "use_expanded_feats": False         # Use expanded features
+    "corr_threshold": 0.9               # Correlation threshold
+    "corr_method" : "spearman"
+    "machine_learning":                 # SFS and MI setup
+        "use_mi": False                 # Enable MI
+        "use_sfs": True                 # Enable SFS
+        "mi_feats": 0                   # How many features to reduce to in MI 
+        "sfs_feats": 7                  # How many features to reduce to in SFS
+
+    "pca": 
+        "use_pca": True                 # Enable PCA
+        "pca_feats": 5                  # How many features to use in PCA
+        "pca_threshold": 0.9            # PCA threshold
         "pca_ev_extract": 8             # How many events to extract in PCA
-    }

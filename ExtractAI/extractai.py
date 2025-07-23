@@ -318,12 +318,12 @@ class feature_extraction:
 
         # Combine all rows into a DataFrame (each row = one file's measurements)
         final_df = pd.DataFrame(rows)
-        if "ev_name" in df.columns:
+        if "ev_name" in final_df.columns:
             final_df = final_df.drop(columns=["ev_name"], errors="ignore")
         # final_df now has columns = event names, rows = individual CSV files
 
         # Compute the Spearman correlation between events (i.e. between columns)
-        corr_matrix = final_df.corr(method="kendall").round(2)
+        corr_matrix = final_df.corr(method=self.fe_config["corr_method"]).round(2)
 
         self.plot_path = os.path.join(self.res_dir, "plots")
         plots.store_correlations_plots(corr_matrix, self.plot_path, bench_name)
@@ -659,8 +659,8 @@ if __name__ == "__main__":
         "ExtractAI": {
             "clean_files": True,                # Clean files after extraction
             "use_expanded_feats": False,        # Use expanded features
-            "use_complete_data": True,          # Use complete data for PCA use all the other events feats
             "corr_threshold": 0.9,              # Correlation threshold
+            "corr_method" : "spearman",
             "machine_learning": {               # SFS and MI setup
                 "use_mi": False,                # Enable MI
                 "use_sfs": True,                # Enable SFS
