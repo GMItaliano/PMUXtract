@@ -26,8 +26,10 @@ project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.append(project_root)
 
 from arch.arm.pmuv3 import pmu
-from ExtractAI import organize
 from ExtractAI import data_feats
+from ExtractAI.helper import helper
+from ExtractAI.helper import plots
+
 
 PRINT_FLAG = 0
 
@@ -232,7 +234,7 @@ class feature_extraction:
             logging.info(f"Component {i+1}: {event}")
         logging.info("======= END =======")
 
-        organize.visualize_event_graph_to_file(similar_pairs, importance_df, representatives, file_path=self.plot_path)
+        plots.visualize_event_graph_to_file(similar_pairs, importance_df, representatives, file_path=self.plot_path)
             
         return representatives
     
@@ -352,7 +354,7 @@ class feature_extraction:
         corr_matrix = final_df.corr(method="kendall").round(2)
 
         self.plot_path = os.path.join(self.res_dir, "plots")
-        organize.store_correlations_plots(corr_matrix, self.plot_path, bench_name)
+        plots.store_correlations_plots(corr_matrix, self.plot_path, bench_name)
 
         return corr_matrix, final_df
 
@@ -538,7 +540,7 @@ class feature_extraction:
             if not f.endswith(".csv"):
                 continue
             else:
-                meta_ib = organize.parse_filename(f)
+                meta_ib = helper.parse_filename(f)
                 itype = meta_ib["interf_type"] or "solo"
                 mtype = meta_ib["monitor_type"]
                 if mtype == "pm":
@@ -627,7 +629,7 @@ class feature_extraction:
                 os.makedirs(self.res_dir, exist_ok=True)
 
         log_dir = os.path.join(self.res_dir, "logs")
-        logging = organize.setup_logging(log_dir)
+        logging = helper.setup_logging(log_dir)
 
         pm_data = []
     
