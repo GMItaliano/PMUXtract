@@ -1,6 +1,6 @@
 import os
 import matplotlib.pyplot as plt
-import shutil
+import pandas as pd
 import re
 from datetime import datetime
 import seaborn as sns
@@ -184,3 +184,42 @@ def visualize_event_graph_to_file(similar_pairs, importance_df, representatives=
     plt.savefig(file_path+"/nx_event_graph.png")
     plt.close()
 
+
+def save_pca_table_as_image(pca_top_events, output_path=None):
+    """
+    Create and save a table image showing ev_name and avg_contribution.
+
+    Parameters:
+    - pca_top_events (list of dict): List with keys 'ev_name' and 'avg_contribution'.
+    - output_path (str): Path to save the image.
+    """
+    # Create DataFrame
+    file_name = "pca_top_events_table.png" 
+    if output_path is None:
+        output_path = file_name
+    else:
+        output_path = os.path.join(output_path, file_name)
+    df = pd.DataFrame(pca_top_events)
+    table_data = df[["ev_name", "avg_contribution"]].sort_values("avg_contribution", ascending=False)
+
+    # Create a matplotlib figure
+    fig, ax = plt.subplots(figsize=(10, 0.5 * len(table_data)))
+    ax.axis('off')
+
+    # Add table to figure
+    table = ax.table(
+        cellText=table_data.values,
+        colLabels=table_data.columns,
+        loc='center',
+        cellLoc='center'
+    )
+    table.auto_set_font_size(False)
+    table.set_fontsize(10)
+    table.scale(1, 1.5)
+
+    # Save as image
+    plt.tight_layout()
+    plt.savefig(output_path, bbox_inches='tight', dpi=300)
+    plt.close()
+
+    print(f"[INFO] Table image saved to: {output_path}")
