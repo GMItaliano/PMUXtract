@@ -1,0 +1,75 @@
+{
+  "representative_events": [
+    "pre_dec_error",
+    "scu_dsnoop_cpu",
+    "l1i_cache",
+    "dwr_pipe_stall",
+    "cpu_cycles",
+    "bus_cycles",
+    "inst_cache_thrott_occ",
+    "inst_retired",
+    "l1d_cache",
+    "ld_retired",
+    "br_pred",
+    "ent_read_alloc_mode",
+    "br_immed_retired",
+    "read_alloc_mode",
+    "pc_write_retired",
+    "exc_return",
+    "ext_mem_req",
+    "unaligned_ldst_retired",
+    "non_cache_ext_mem_req"
+  ],
+  "ml_feat_indices": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "ml_feat_names": [
+    "ev_value",
+    "ev_mean",
+    "ev_variance",
+    "ev_std_dev",
+    "ev_min"
+  ],
+  "pca_explained_var": [
+    0.7936021962868598,
+    0.2017193401715179,
+    0.0032109847131604383,
+    0.0014589540060022754
+  ],
+  "pca_top_events": [
+    {
+      "ev_name": "cpu_cycles",
+      "frequency": 6,
+      "avg_contribution": 2.671200070172525
+    },
+    {
+      "ev_name": "bus_cycles",
+      "frequency": 6,
+      "avg_contribution": 2.56157660488964
+    },
+    {
+      "ev_name": "dwr_pipe_stall",
+      "frequency": 6,
+      "avg_contribution": 2.3949300282824324
+    },
+    {
+      "ev_name": "inst_cache_thrott_occ",
+      "frequency": 6,
+      "avg_contribution": 2.1071629090822293
+    },
+    {
+      "ev_name": "ent_read_alloc_mode",
+      "frequency": 6,
+      "avg_contribution": 2.0332228501301004
+    },
+    {
+      "ev_name": "read_alloc_mode",
+      "frequency": 6,
+      "avg_contribution": 1.932786214826684
+    }
+  ]
+}

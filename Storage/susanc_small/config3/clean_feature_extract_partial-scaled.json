@@ -1,0 +1,72 @@
+{
+  "representative_events": [
+    "l2d_cache",
+    "st_retired",
+    "br_mis_pred",
+    "l1d_cache_wb",
+    "l2d_cache_refill",
+    "l1i_cache_reffill",
+    "l1d_cache_reffill",
+    "l2d_cache_wb",
+    "cond_br_mispred",
+    "exc_fiq",
+    "l1d_cache",
+    "l1i_cache",
+    "mem_access",
+    "dwr_pipe_stall",
+    "exc_taken",
+    "ind_br_mispred"
+  ],
+  "ml_feat_indices": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "ml_feat_names": [
+    "ev_value",
+    "ev_mean",
+    "ev_variance",
+    "ev_std_dev",
+    "ev_min"
+  ],
+  "pca_explained_var": [
+    0.9793343268440595,
+    0.012426136873273522,
+    0.008239536282666838,
+    8.745297999416271e-17
+  ],
+  "pca_top_events": [
+    {
+      "ev_name": "l1i_cache",
+      "frequency": 6,
+      "avg_contribution": 6.226670461384725
+    },
+    {
+      "ev_name": "l1d_cache",
+      "frequency": 6,
+      "avg_contribution": 2.565336269962873
+    },
+    {
+      "ev_name": "mem_access",
+      "frequency": 6,
+      "avg_contribution": 2.5464596813754548
+    },
+    {
+      "ev_name": "exc_taken",
+      "frequency": 6,
+      "avg_contribution": 1.0954102260813645
+    },
+    {
+      "ev_name": "ind_br_mispred",
+      "frequency": 6,
+      "avg_contribution": 1.094584395953308
+    },
+    {
+      "ev_name": "l2d_cache_refill",
+      "frequency": 6,
+      "avg_contribution": 1.0354992870276483
+    }
+  ]
+}

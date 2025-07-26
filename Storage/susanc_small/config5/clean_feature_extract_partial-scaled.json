@@ -1,0 +1,74 @@
+{
+  "representative_events": [
+    "l2d_cache",
+    "l1d_cache_wb",
+    "l2d_cache_refill",
+    "st_retired",
+    "exc_fiq",
+    "l2d_cache_wb",
+    "br_mis_pred",
+    "l1d_cache_reffill",
+    "l1d_cache",
+    "cond_br_mispred",
+    "mem_access",
+    "l1i_cache_reffill",
+    "l1i_tlb_refill",
+    "read_alloc_mode",
+    "dwr_pipe_stall",
+    "line_fill_pref",
+    "unaligned_ldst_retired",
+    "bus_access_st"
+  ],
+  "ml_feat_indices": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "ml_feat_names": [
+    "ev_value",
+    "ev_mean",
+    "ev_variance",
+    "ev_std_dev",
+    "ev_min"
+  ],
+  "pca_explained_var": [
+    0.8959717298428296,
+    0.10015733065671537,
+    0.003870939500455079,
+    0.0
+  ],
+  "pca_top_events": [
+    {
+      "ev_name": "read_alloc_mode",
+      "frequency": 6,
+      "avg_contribution": 4.724111041674137
+    },
+    {
+      "ev_name": "mem_access",
+      "frequency": 6,
+      "avg_contribution": 4.284378150852021
+    },
+    {
+      "ev_name": "l1d_cache",
+      "frequency": 6,
+      "avg_contribution": 4.2032408595946835
+    },
+    {
+      "ev_name": "bus_access_st",
+      "frequency": 6,
+      "avg_contribution": 1.1220133145282716
+    },
+    {
+      "ev_name": "l1i_tlb_refill",
+      "frequency": 6,
+      "avg_contribution": 1.118006026490832
+    },
+    {
+      "ev_name": "line_fill_pref",
+      "frequency": 6,
+      "avg_contribution": 1.0662714737855021
+    }
+  ]
+}

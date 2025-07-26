@@ -1,0 +1,77 @@
+{
+  "representative_events": [
+    "br_pred",
+    "br_immed_retired",
+    "exc_fiq",
+    "non_cache_ext_mem_req",
+    "ind_br_mispred_addr_miscomp",
+    "bus_access_ld",
+    "bus_access",
+    "bus_cycles",
+    "read_alloc_mode",
+    "ext_mem_req",
+    "l2d_cache",
+    "inst_retired",
+    "l1d_cache_reffill",
+    "l1i_tlb_refill",
+    "mem_access",
+    "l1i_cache",
+    "cpu_cycles",
+    "inst_cache_thrott_occ",
+    "l1d_cache",
+    "ld_retired",
+    "cond_br_exec"
+  ],
+  "ml_feat_indices": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "ml_feat_names": [
+    "ev_value",
+    "ev_mean",
+    "ev_variance",
+    "ev_std_dev",
+    "ev_min"
+  ],
+  "pca_explained_var": [
+    0.8910660986036123,
+    0.09366507245189297,
+    0.012542247505296394,
+    0.002329062987252334
+  ],
+  "pca_top_events": [
+    {
+      "ev_name": "cpu_cycles",
+      "frequency": 6,
+      "avg_contribution": 6.6282728430247095
+    },
+    {
+      "ev_name": "bus_cycles",
+      "frequency": 6,
+      "avg_contribution": 6.471127152231581
+    },
+    {
+      "ev_name": "inst_cache_thrott_occ",
+      "frequency": 6,
+      "avg_contribution": 2.3022135089759552
+    },
+    {
+      "ev_name": "ind_br_mispred_addr_miscomp",
+      "frequency": 6,
+      "avg_contribution": 1.0989575766165591
+    },
+    {
+      "ev_name": "l1i_tlb_refill",
+      "frequency": 6,
+      "avg_contribution": 1.098511026902106
+    },
+    {
+      "ev_name": "l1d_cache_reffill",
+      "frequency": 6,
+      "avg_contribution": 1.088474381442959
+    }
+  ]
+}
