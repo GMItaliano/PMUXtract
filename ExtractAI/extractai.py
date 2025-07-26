@@ -169,45 +169,61 @@ class feature_extraction:
 
         return importance
 
-    def select_representative_events(self, similar_pairs, importance_df):
+    def select_representative_events(self, similar_pairs, importance_df, scaled=None, min_component_size = 2, max_isolated_size = 5, group_keep_ratio=0.4):
         """
         Build a graph where each node is an event, and edges exist between events with correlation > threshold.
         Then, for each connected component, select the event with the highest importance (lowest composite score).
         Returns a list of representative events.
         """
         G = nx.Graph()
-        # Add edges for each similar pair
-        for e1, e2, corr in similar_pairs:
-            G.add_edge(e1, e2, weight=corr)
-        # Also ensure all events in importance_df appear as nodes
-        for event in importance_df.index:
-            if event not in G:
-                G.add_node(event)
-        print("[FE] 🛈 GRAPH nodes & edges:", G.number_of_nodes(), G.number_of_edges())
-        
-        logging.info(f"[FE] 🛈 Main links: {len(list(nx.connected_components(G)))}") ## ! DEBUG
+        G.add_weighted_edges_from(similar_pairs)
+        G.add_nodes_from(importance_df.index)
+
+        logging.info(f"[FE] 🛈 Graph has {G.number_of_nodes()} nodes and {G.number_of_edges()} edges.")
+        logging.info(f"[FE] 🧩 Found {nx.number_connected_components(G)} connected components.")
 
         representatives = []
-        for component in nx.connected_components(G):
+        isolated_scores = []
+
+        for i, component in enumerate(nx.connected_components(G), 1):
             comp_events = list(component)
-            logging.info(f"[FE] ⛓️‍💥 Component links: {len(comp_events)}")
             missing = [e for e in comp_events if e not in importance_df.index]
+
             if missing:
-                logging.warning(f"Missing events in importance_df: {missing}")
-                continue  # skip or raise error
-            comp_importance = importance_df.loc[comp_events]
-            # The event with the smallest score is considered most important
-            rep_event = comp_importance.sort_values('score').index[0]
-            representatives.append(rep_event)
+                logging.warning(f"[FE] ⚠️ Missing events in importance_df for component {i}: {missing}")
+                continue
 
+            comp_df = importance_df.loc[comp_events].sort_values("score")
+            comp_size = len(comp_df)
 
-        logging.info(f"=== Representative Events ===")
-        for i, event in enumerate(representatives):
-            logging.info(f"Component {i+1}: {event}")
-        logging.info("======= END =======")
+            if comp_size >= min_component_size:
+                n_select = max(1, ceil(comp_size * group_keep_ratio))
+                selected = comp_df.head(n_select).index.tolist()
+                representatives.extend(selected)
+                logging.info(f"[FE] ✅ Component {i}: selected top-{n_select} reps from {comp_size} events.")
+            else:
+                # Save best from isolated/small components
+                isolated_scores.append((comp_df.index[0], comp_df.iloc[0]["score"]))
+                logging.debug(f"[FE] Small component: kept '{comp_df.index[0]}'")
 
-        plots.visualize_event_graph_to_file(similar_pairs, importance_df, representatives, file_path=self.plot_path)
-            
+        # Add best isolated events
+        if max_isolated_size:
+            isolated_scores.sort(key=lambda x: x[1])  # sort by score
+            top_isolated = [e for e, _ in isolated_scores[:max_isolated_size]]
+            representatives.extend(top_isolated)
+            logging.info(f"[FE] ➕ Added {len(top_isolated)} best isolated events: {top_isolated}")
+
+        # Final log and visualization
+        logging.info(f"[FE] 🎯 Total selected representative events: {len(representatives)}")
+
+        plots.visualize_event_graph_to_file(
+            similar_pairs,
+            importance_df,
+            representatives,
+            file_path=self.plot_path,
+            scaled=scaled
+        )
+
         return representatives
     
 ### Understanding the PCA ###
