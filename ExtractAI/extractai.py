@@ -8,13 +8,18 @@ from collections import defaultdict
 import logging
 import glob
 import shutil
+from math import ceil
 
 # Feature Selection
 import networkx as nx
 from sklearn.decomposition import PCA
-from sklearn.preprocessing import StandardScaler
 from sklearn.feature_selection import mutual_info_regression, SequentialFeatureSelector
 from sklearn.tree import DecisionTreeRegressor
+from sklearn import linear_model
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import StratifiedKFold  # for classification tasks
+from sklearn.preprocessing import RobustScaler
+
 
 # Store format
 import json
@@ -282,9 +287,13 @@ class feature_extraction:
     
     def sfs_application(self, data, target, n_features_to_select=2):      # apply the sequential forward selection to the data
         estimator = DecisionTreeRegressor()  
+        min_class_size = pd.Series(target).value_counts().min()
+        n_splits = min(5, min_class_size)
         sfs = SequentialFeatureSelector(estimator, 
                                         n_features_to_select=n_features_to_select,
-                                        direction='forward')
+                                        direction='forward',
+                                        scoring="accuracy",
+                                        n_jobs=-1)
         filtered_data = sfs.fit_transform(data, target)
         print(f"[FE] ✅ SFS: Selected feature indices: {sfs.get_support(indices=True)}")
         return  filtered_data, sfs.get_support(indices=True)
@@ -366,7 +375,7 @@ class feature_extraction:
         # The target variable is now the "difference_from_baseline"
         target = df_interference["difference_from_baseline"].values
 
-        features_df = df_interference.drop(columns=["scenario", "ev_name", "difference_from_baseline","ev_number"])
+        features_df = df_interference.drop(columns=["scenario", "ev_name", "difference_from_baseline", "ev_number"])
         scaler = StandardScaler()
         filtered_data = scaler.fit_transform(features_df)
 
@@ -378,7 +387,7 @@ class feature_extraction:
         if use_mi:
             end_filt_data, end_indices = self.mi_application(filtered_data, target, n_features_to_select=(self.fe_config["machine_learning"]["mi_feats"] if self.fe_config["machine_learning"]["mi_feats"] else base_feats))
         else:
-            end_filt_data, end_indices = self.sfs_application(filtered_data, target, n_features_to_select=(self.fe_config["machine_learning"]["mi_feats"] if self.fe_config["machine_learning"]["mi_feats"] else base_feats))
+            end_filt_data, end_indices = self.sfs_application(filtered_data, target, n_features_to_select=(self.fe_config["machine_learning"]["sfs_feats"] if self.fe_config["machine_learning"]["sfs_feats"] else base_feats))
 
         filtered_stats = [features_df.columns[i] for i in end_indices]
 
