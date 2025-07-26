@@ -561,7 +561,7 @@ class feature_extraction:
 
         return pm_data_scaled, pm_data
     
-    def process_feats(self, pm_events, bench):
+    def process_feats(self, pm_events, pm_evs_scaled, bench):
         """
         Processes pre-grouped PM and BM summary files by bench/vm/wl/interf_type.
         Expects pm_files and bm_files to be lists of file paths.
@@ -728,6 +728,18 @@ class feature_extraction:
 
         with (open(feat_extract_path, "w", encoding="utf-8")) as f:
             json.dump(conv_data, f, indent=2)
+
+        feat_extract_path_scaled = os.path.join(self.res_dir, f"{bench_name}_feature_extract_scaled.json")
+        conv_data_scaled = data_feats.convert_dataframes(feat_extract_df_dict_scaled)
+
+        with (open(feat_extract_path_scaled, "w", encoding="utf-8")) as f:
+            json.dump(conv_data_scaled, f, indent=2)
+
+        feat_extract_path_scaled_partial = os.path.join(self.res_dir, f"{bench_name}_feature_extract_partial-scaled.json")
+        conv_data_scaled_partial = data_feats.convert_dataframes(feat_extract_df_dict_scaled_partial)
+
+        with (open(feat_extract_path_scaled_partial, "w", encoding="utf-8")) as f:
+            json.dump(conv_data_scaled_partial, f, indent=2)
 
         print(f"[FE] 💾 Feature extraction data stored in {feat_extract_path}")
         
