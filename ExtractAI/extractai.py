@@ -568,9 +568,11 @@ class feature_extraction:
         """
         use_expanded_feats=self.fe_config["use_expanded_feats"]
         pm_data_filt = {}
+        pm_data_scaled_filt = {}
 
         for itype in pm_events:
             setup = pm_events[itype]
+            scaled_setup = pm_evs_scaled[itype]
             if setup.empty:
                 logging.warning(f"Skipping {itype}: No files found.")
                 return
@@ -578,6 +580,7 @@ class feature_extraction:
             os.makedirs(self.res_dir, exist_ok=True)
             ev_results = {}
             counter_results = []
+            only_ev_res = []
 
             logging.info(f"[FE] Processing {itype}...")
 
@@ -586,6 +589,7 @@ class feature_extraction:
                 counter_results = []
                 for ev_index, ev_name in enumerate(setup):
                     ev_sum = setup[ev_name].sum()
+                    scaled_ev_sum = scaled_setup[ev_name].sum()
                     if ev_sum > 0:
                         # add stat feature to events that are not 0
                         ev_results = {
@@ -594,31 +598,43 @@ class feature_extraction:
                             "ev_value": ev_sum
                         }
 
+                        scaled_ev_results = {
+                            "ev_number": ev_index,
+                            "ev_name": ev_name,
+                            "ev_value":scaled_ev_sum
+                        }
+
                         if use_expanded_feats:
                             self.field_names = self.expanded_csv_field_names
                             feats = data_feats.extract_features_expanded(setup[ev_name])
+                            scaled_feats = data_feats.extract_features_expanded(scaled_setup[ev_name])
                         else:
                             self.field_names = self.extra_csv_field_names
                             feats = data_feats.extract_features(setup[ev_name])
+                            scaled_feats = data_feats.extract_features(scaled_setup[ev_name])
 
                         ev_results = ev_results | feats
+                        scaled_ev_results = scaled_ev_results | scaled_feats
                         counter_results.append(ev_results)
+                        only_ev_res.append(scaled_ev_results)
                     else: 
                         # Removing Events that are 0
                         logging.info(f"[REMOVED] Event: {ev_name}, due to being 0")
 
                 # Check if there are repeated events in the dataframe and store the events that are not NULL in .csv 
-                filename = f"{itype}_sum.csv"
+                filename_default = f"{itype}_sum.csv"
+                filename_scaled = f"{itype}_sum-scaled.csv"
                 path_dir = os.path.join(self.res_dir, bench)
-                output_path = os.path.join(path_dir, filename)
-                self.store_counter_info(counter_results, output_path)
+                output_path_default = os.path.join(path_dir, filename_default)
+                output_path_scaled = os.path.join(path_dir, filename_scaled)
+                self.store_counter_info(counter_results, output_path_default)
+                self.store_counter_info(only_ev_res, output_path_scaled)
 
                 if itype not in pm_data_filt: # Create a dict with all the interference scenarios without repeated and filtered events 
                     pm_data_filt[itype] = counter_results
+                    pm_data_scaled_filt[itype] = only_ev_res
         
-        return pm_data_filt
-
-            
+        return pm_data_filt, pm_data_scaled_filt
 
 ###################################################
 ### Main Function to run the feature extraction ###
