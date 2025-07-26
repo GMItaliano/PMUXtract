@@ -527,27 +527,34 @@ class feature_extraction:
     
     def collect_org_dir(self, org_dir):
         pm_data = {}
+        pm_data_scaled = {}
+        scale = RobustScaler()
 
         if not os.path.isdir(org_dir):
             raise ValueError(f"{org_dir} is not a valid directory.")
-
-    
+        
         for f in os.listdir(org_dir):
             fpath = os.path.join(org_dir, f)
             if not f.endswith(".csv"):
                 continue
             else:
                 meta_ib = helper.parse_filename(f)
-                itype = meta_ib["interf_type"] or "solo"
-                mtype = meta_ib["monitor_type"]
+                itype = meta_ib.get("interf_type") or meta_ib.get("bare") or "solo"
+                mtype = meta_ib.get("monitor_type") or "pm"
                 if mtype == "pm":
                     df = pd.read_csv(fpath)
+                    unnamed_cols = [col for col in df.columns if col.startswith('Unnamed')]
+                    if unnamed_cols:
+                        df.drop(columns=unnamed_cols, inplace=True)
                     if itype not in pm_data:
-                        pm_data[itype] = df
+                        pm_data[itype] = df.copy()
+                        numeric_cols = df.select_dtypes(include=["number"]).columns
+                        df[numeric_cols] = scale.fit_transform(df[numeric_cols])
+                        pm_data_scaled[itype] = df
                 else:
                     logging.warning(f"[WARN] Skipping {f}")
 
-        return pm_data
+        return pm_data_scaled, pm_data
     
     def process_feats(self, pm_events, bench):
         """
