@@ -9,24 +9,39 @@ FILENAME_PATTERN = re.compile(
     r'^(?:(?P<vm1>[^_]+_ps_\d+_s_\d+)'  # optional VM spec
     r'_ev_(?P<event_code>0x[0-9A-Fa-f]+-0x[0-9A-Fa-f]+)'
     r'(?:_(?P<interf>interf_[^_]+_[^_]+_[^_]+))?'
-    r'_(?P<workload>[^_]+(?:_[^_]+)*)'  # workload
-    r'_)?(?P<interf_type>[a-z]+(?:_[A-Za-z0-9-]+)*)_'  # e.g. 'cache_w-C3-W256K'
+    r'_(?P<workload>[^_]+(?:_[^_]+)*)_)?'
+    r'(?P<interf_type>(?:interf(?:_cc_(?P<cc_interf>\d+)_(?P<cc_solo>\d+))?|[a-z]+(?:_[A-Za-z0-9-]+)*))_'
     r'(?P<cpu_count>\d+)cpu_'
     r'(?P<monitor_type>pm|bm)_(?:counts|median)\.csv$'
+    r'|^(?P<barefile>(interf(?:_cc_(?P<cc_interf_b>\d+)_(?P<cc_solo_b>\d+))?|interf|solo))\.csv$'
 )
 
 
+
 def parse_filename(fname: str) -> dict:
-    """
-    Parse a PM/BM CSV filename into its components.
-    Returns all metadata parts.
-    """
     fname = os.path.basename(fname)
     m = FILENAME_PATTERN.match(fname)
     if not m:
         raise ValueError(f"Filename does not match expected pattern: {fname}")
     gd = m.groupdict()
 
+    # If it's a minimal file
+    if gd.get("barefile"):
+        return {
+            'interf_type': gd['barefile'],
+            'cc_interf': int(gd['cc_interf_b']) if gd.get('cc_interf_b') else None,
+            'cc_solo': int(gd['cc_solo_b']) if gd.get('cc_solo_b') else None,
+            'cpu_count': None,
+            'monitor_type': None,
+            'guest1': None,
+            'guest2': None,
+            'period': None,
+            'samples': None,
+            'event_code': None,
+            'workload': None,
+        }
+
+    # Standard case
     result = {
         'guest1': None,
         'period': None,
@@ -36,7 +51,9 @@ def parse_filename(fname: str) -> dict:
         'interf_type': gd.get('interf_type'),
         'workload': gd.get('workload'),
         'monitor_type': gd.get('monitor_type'),
-        'cpu_count': int(gd.get('cpu_count')),
+        'cpu_count': int(gd['cpu_count']) if gd.get('cpu_count') else None,
+        'cc_interf': int(gd['cc_interf']) if gd.get('cc_interf') else None,
+        'cc_solo': int(gd['cc_solo']) if gd.get('cc_solo') else None,
     }
 
     if gd.get("vm1"):
