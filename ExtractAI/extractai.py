@@ -339,10 +339,15 @@ class feature_extraction:
             # Group by ev_name and take mean if there are duplicates,
             # then convert the result into a Series (index: ev_name, value: ev_value)
             row = df.groupby("ev_name")["ev_value"].mean()
+            row = row[(row != 0) & (~row.isna())] # Check if no 0 value is stored
             rows.append(row)
 
         # Combine all rows into a DataFrame (each row = one file's measurements)
         final_df = pd.DataFrame(rows)
+        # Keep only events (columns) that are valid (non-NaN and non-zero) in more than one row
+        valid_counts = (final_df.notna() & (final_df != 0)).sum()
+        final_df = final_df.loc[:, valid_counts > 1]
+
         if "ev_name" in final_df.columns:
             final_df = final_df.drop(columns=["ev_name"], errors="ignore")
         # final_df now has columns = event names, rows = individual CSV files
@@ -351,7 +356,7 @@ class feature_extraction:
         corr_matrix = final_df.corr(method=self.fe_config["corr_method"]).round(2)
 
         self.plot_path = os.path.join(self.res_dir, "plots")
-        plots.store_correlations_plots(corr_matrix, self.plot_path, bench_name)
+        plots.store_correlations_plots(corr_matrix, self.plot_path, bench_name, scaled=scaled)
 
         return corr_matrix, final_df
 
@@ -483,17 +488,17 @@ class feature_extraction:
 ### Main Function ###
 #####################
 
-    def apply_correlation(self, dict, bench_name):
+    def apply_correlation(self, dict, bench_name, scaled=None):
 
         threshold=self.fe_config["corr_threshold"]
         # Apply correlation
-        corr_matrix, df_subdir= self.compute_subdirectory_correlation(dict, bench_name)
+        corr_matrix, df_subdir= self.compute_subdirectory_correlation(dict, bench_name, scaled=scaled)
         # Retrieve pairs of events with correlation above X 
         similar_pairs = self.get_similar_event_pairs(corr_matrix, threshold=threshold)
         # Retrive the most important events from the similar events
         imp_evs = self.analyze_important_events(similar_pairs, df_subdir)
         # Define the best events for similar events
-        representative_events = self.select_representative_events(similar_pairs, imp_evs)
+        representative_events = self.select_representative_events(similar_pairs, imp_evs, scaled=scaled)
 
         return representative_events
     
