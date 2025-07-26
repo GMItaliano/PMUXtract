@@ -319,7 +319,7 @@ class feature_extraction:
 ###########################
 
     # Compute the correlation matrix for each subdirectory and store the plots
-    def compute_subdirectory_correlation(self, dict_pm, bench_name):
+    def compute_subdirectory_correlation(self, dict_pm, bench_name, scaled=None):
         """
         For a given subdirectory, read all CSV files, transform each into a Series where
         index = ev_name and value = ev_value (after filtering out 0 values), then compute
