@@ -5,7 +5,7 @@ import seaborn as sns
 import pandas as pd
 import networkx as nx
 
-def store_correlations_plots(matrix, plots_path, name, color_map="crest"):
+def store_correlations_plots(matrix, plots_path, name, color_map="crest", scaled=None):
     
     # Ensure the directory exists
     clean_name = os.path.basename(name)
@@ -24,7 +24,7 @@ def store_correlations_plots(matrix, plots_path, name, color_map="crest"):
     plt.title(f"Correlation of Events for {clean_name}")
 
     # Define full path for saving the plot
-    plot_filename = os.path.join(plots_path, f"{clean_name}_{color_map}_correlation.png")
+    plot_filename = os.path.join(plots_path, f"{clean_name}_{color_map}_correlation_{"_scaled" if scaled else ""}.png")
 
     # Save the plot as a PNG file
     plt.savefig(plot_filename, dpi=300, bbox_inches="tight")
@@ -69,7 +69,7 @@ def store_pca_plots(pca_transf, plots_path, name):
     plt.savefig(plot_filename, dpi=300, bbox_inches="tight")
 
     
-def visualize_event_graph_to_file(similar_pairs, importance_df, representatives=None, file_path='nx_event_graph.png'):
+def visualize_event_graph_to_file(similar_pairs, importance_df, representatives=None, file_path='nx_event_graph.png', scaled=None):
     """
     Visualize the event graph and save it to a file.
     
@@ -103,7 +103,7 @@ def visualize_event_graph_to_file(similar_pairs, importance_df, representatives=
     plt.title("Event Correlation Graph with Representatives Highlighted")
     plt.axis('off')
     plt.tight_layout()
-    plt.savefig(file_path+"/nx_event_graph.png")
+    plt.savefig(file_path+f"/nx_event_graph{"_scaled" if scaled else ""}.png")
     plt.close()
 
 
