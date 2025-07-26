@@ -640,6 +640,19 @@ class feature_extraction:
 ### Main Function to run the feature extraction ###
 ###################################################
 
+    def apply_normalization(self, data):
+        scale = RobustScaler()
+        scaled_data = {}
+        for i in data:
+            df = data[i]
+            df = pd.DataFrame(df)
+            numeric_cols = df.select_dtypes(include=["number"]).columns
+            df[numeric_cols] = scale.fit_transform(df[numeric_cols])
+            if i not in scaled_data:
+                scaled_data[i] = df
+
+        return scaled_data
+
     def fe_main(self):
 
         organized_dir = self.wrk_dir
