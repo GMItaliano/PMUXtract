@@ -96,15 +96,19 @@ fe.fe_main()
 - `wrk_dir`: Directory containing organized input data (must be absolute path)
 - `res_dir`: Output directory (defaults to `ExtractAI/results` if not specified)
 
+#### Normalization Strategy
+- `normalization_method`: Data scaling approach (`"total"`, `"partial"`, or `"none"`)
+  - **Recommended**: `"total"` - applies scaling before correlation analysis
+  - **Alternative**: `"none"` - for exploratory analysis or similar-scale events  
+  - **Avoid**: `"partial"` - poor variance distribution in most cases
+  - **📊 See detailed analysis**: [normalization_analysis.md](normalization_analysis.md)
+  - **🔬 Analysis tools**: [analysis_scripts/](analysis_scripts/) - Python scripts for empirical evaluation
+
 #### Processing Configuration
 - `clean_files`: Remove previous results before processing
 - `use_expanded_feats`: Enable extended statistical features (22 features vs 12 basic)
 - `corr_threshold`: Correlation threshold for grouping similar events (0.0-1.0)
 - `corr_method`: Statistical correlation method (`"spearman"` or `"pearson"`)
-- `normalization_method`: Data scaling strategy:
-  - `"total"`: Scale before correlation analysis
-  - `"partial"`: Scale after filtering, before ML analysis
-  - `"none"`: No scaling applied
 
 #### Machine Learning Configuration
 - `use_mi`: Enable Mutual Information feature selection
@@ -483,5 +487,55 @@ for benchmark in benchmarks:
     fe.init_feat_extraction(paths, config)
     fe.fe_main()
 ```
+
+## 8. Analysis Tools and Validation
+
+### Normalization Method Analysis
+
+The `analysis_scripts/` directory provides comprehensive tools for evaluating normalization methods and validating ExtractAI configurations:
+
+#### Quick Analysis
+For a rapid overview of normalization methods:
+```bash
+cd ExtractAI/
+python3 Instructions/analysis_scripts/simple_normalization_analysis.py
+```
+
+#### Comprehensive Evaluation
+For detailed analysis and production recommendations:
+```bash
+# Run all analysis scripts in sequence
+python3 Instructions/analysis_scripts/run_all_analyses.py
+
+# Or run individual analyses:
+python3 Instructions/analysis_scripts/comprehensive_normalization_analysis.py
+python3 Instructions/analysis_scripts/cross_benchmark_stability.py
+python3 Instructions/analysis_scripts/configuration_impact_analysis.py
+```
+
+#### Data Validation
+Always validate your analysis data before making decisions:
+```bash
+python3 Instructions/analysis_scripts/validation_reproducibility.py
+```
+
+### Analysis Script Overview
+
+- **`simple_normalization_analysis.py`**: Basic comparison of normalization methods
+- **`comprehensive_normalization_analysis.py`**: Detailed metrics and statistical analysis  
+- **`cross_benchmark_stability.py`**: Stability assessment across workloads
+- **`configuration_impact_analysis.py`**: Parameter optimization guidance
+- **`validation_reproducibility.py`**: Data integrity and reproducibility checks
+- **`run_all_analyses.py`**: Master script to run complete analysis suite
+
+### Using Analysis Results
+
+The analysis scripts provide data-driven recommendations for:
+- **Normalization method selection** (empirically validates "total" as optimal)
+- **Configuration parameter tuning** (identifies impactful parameters)
+- **Cross-benchmark consistency** (ensures reliable results across workloads)
+- **Production deployment readiness** (validates stability and reproducibility)
+
+For detailed methodology and findings, see [normalization_analysis.md](normalization_analysis.md) and [analysis_scripts/README.md](analysis_scripts/README.md).
 
 This completes the comprehensive setup and usage guide for ExtractAI. For additional support, refer to the main README.md or submit issues to the project repository.
