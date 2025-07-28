@@ -668,6 +668,7 @@ class feature_extraction:
 
         log_dir = os.path.join(self.res_dir, "logs")
         logging = helper.setup_logging(log_dir)
+        normalization_method = self.fe_config["normalization_method"]
 
         pm_data = []
         pm_data_scaled = []
@@ -679,25 +680,38 @@ class feature_extraction:
         # Step 1 and 2 - Process the given events: remove 0s and add stats features
         pm_data_filtered, pm_data_scaled_filtered = self.process_feats(pm_data, pm_data_scaled, bench_name)
 
-        pm_partial_scaled_data = self.apply_normalization(pm_data_filtered)
+        if normalization_method == "partial":
+            pm_partial_scaled_data = self.apply_normalization(pm_data_filtered)
 
         # Step 3 - Apply Correlation
-        pm_representative_events = self.apply_correlation(pm_data_filtered, bench_name)
-        pm_representative_events_scaled = self.apply_correlation(pm_data_scaled_filtered, bench_name, scaled=True)
+        if normalization_method == "total":
+            pm_representative_events_scaled = self.apply_correlation(pm_data_scaled_filtered, bench_name, scaled=True)
+        else:
+            pm_representative_events = self.apply_correlation(pm_data_filtered, bench_name)
 
         #pm_data_scaled = self.apply_normalization(pm_data_filtered)
 
         # Step 4 - Apply ML stats Filtering
-        pm_data_complete, pm_filt_stats_index, pm_filt_stats_name = self.apply_ml_stats_filtering(pm_data_filtered, pm_representative_events, bench_name)
-        pm_data_complete_scaled, pm_filt_stats_index_scaled, pm_filt_stats_name_scaled = self.apply_ml_stats_filtering(pm_data_scaled_filtered, pm_representative_events_scaled, bench_name)
-        pm_data_complete_scaled_partial, pm_filt_stats_index_scaled_partial, pm_filt_stats_name_scaled_partial = self.apply_ml_stats_filtering(pm_partial_scaled_data, pm_representative_events_scaled, bench_name)
+        if normalization_method == "total":
+            pm_data_complete_scaled, pm_filt_stats_index_scaled, pm_filt_stats_name_scaled = self.apply_ml_stats_filtering(pm_data_scaled_filtered, pm_representative_events_scaled, bench_name)
+        elif normalization_method == "partial":
+            pm_data_complete_scaled_partial, pm_filt_stats_index_scaled_partial, pm_filt_stats_name_scaled_partial = self.apply_ml_stats_filtering(pm_partial_scaled_data, pm_representative_events_scaled, bench_name)
+        elif normalization_method == "none":
+            pm_data_complete, pm_filt_stats_index, pm_filt_stats_name = self.apply_ml_stats_filtering(pm_data_filtered, pm_representative_events, bench_name)
+        else: 
+            print(f"")
 
         
         # step 5 - Apply PCA
-        pca_transformed, pca_explained_var, pca_top_features, pca_top_events = self.pca_application(pm_data_complete, selected_feats=pm_filt_stats_index) 
-        pca_transformed_scaled, pca_explained_var_scaled, pca_top_features_scaled, pca_top_events_scaled = self.pca_application(pm_data_complete_scaled, selected_feats=pm_filt_stats_index_scaled) 
-        pca_transformed_scaled_partial, pca_explained_var_scaled_partial, pca_top_features_scaled_partial, pca_top_events_scaled_partial = self.pca_application(pm_data_complete_scaled_partial, selected_feats=pm_filt_stats_index_scaled_partial) 
-                    
+        if normalization_method == "total":
+            # pca_transformed_scaled, pca_explained_var_scaled, pca_top_features_scaled, pca_top_events_scaled 
+            pca_transformed, pca_explained_var, pca_top_features, pca_top_events = self.pca_application(pm_data_complete_scaled, selected_feats=pm_filt_stats_index_scaled) 
+        elif normalization_method == "partial":
+            # pca_transformed_scaled_partial, pca_explained_var_scaled_partial, pca_top_features_scaled_partial, pca_top_events_scaled_partial 
+            pca_transformed, pca_explained_var, pca_top_features, pca_top_events = self.pca_application(pm_data_complete_scaled_partial, selected_feats=pm_filt_stats_index_scaled_partial) 
+        elif normalization_method == "none":
+            pca_transformed, pca_explained_var, pca_top_features, pca_top_events = self.pca_application(pm_data_complete, selected_feats=pm_filt_stats_index) 
+
         feat_extract_df_dict = {
             "representative_events": pm_representative_events,
             "ml_feat_indices": pm_filt_stats_index,
@@ -706,40 +720,40 @@ class feature_extraction:
             "pca_top_events": pca_top_events
         }
 
-        feat_extract_df_dict_scaled = {
-            "representative_events": pm_representative_events_scaled,
-            "ml_feat_indices": pm_filt_stats_index_scaled,
-            "ml_feat_names": pm_filt_stats_name_scaled,
-            "pca_explained_var": pca_explained_var_scaled,
-            "pca_top_events": pca_top_events_scaled
-        }
+        # feat_extract_df_dict_scaled = {
+        #     "representative_events": pm_representative_events_scaled,
+        #     "ml_feat_indices": pm_filt_stats_index_scaled,
+        #     "ml_feat_names": pm_filt_stats_name_scaled,
+        #     "pca_explained_var": pca_explained_var_scaled,
+        #     "pca_top_events": pca_top_events_scaled
+        # }
 
-        feat_extract_df_dict_scaled_partial = {
-            "representative_events": pm_representative_events_scaled,
-            "ml_feat_indices": pm_filt_stats_index_scaled_partial,
-            "ml_feat_names": pm_filt_stats_name_scaled_partial,
-            "pca_explained_var": pca_explained_var_scaled_partial,
-            "pca_top_events": pca_top_events_scaled_partial
-        }
+        # feat_extract_df_dict_scaled_partial = {
+        #     "representative_events": pm_representative_events_scaled,
+        #     "ml_feat_indices": pm_filt_stats_index_scaled_partial,
+        #     "ml_feat_names": pm_filt_stats_name_scaled_partial,
+        #     "pca_explained_var": pca_explained_var_scaled_partial,
+        #     "pca_top_events": pca_top_events_scaled_partial
+        # }
 
         # Store the feature extraction data in a file
-        feat_extract_path = os.path.join(self.res_dir, f"{bench_name}_feature_extract.json")
+        feat_extract_path = os.path.join(self.res_dir, f"{bench_name}_{normalization_method}_feature_extract.json")
         conv_data = data_feats.convert_dataframes(feat_extract_df_dict)
 
         with (open(feat_extract_path, "w", encoding="utf-8")) as f:
             json.dump(conv_data, f, indent=2)
 
-        feat_extract_path_scaled = os.path.join(self.res_dir, f"{bench_name}_feature_extract_scaled.json")
-        conv_data_scaled = data_feats.convert_dataframes(feat_extract_df_dict_scaled)
+        # feat_extract_path_scaled = os.path.join(self.res_dir, f"{bench_name}_feature_extract_scaled.json")
+        # conv_data_scaled = data_feats.convert_dataframes(feat_extract_df_dict_scaled)
 
-        with (open(feat_extract_path_scaled, "w", encoding="utf-8")) as f:
-            json.dump(conv_data_scaled, f, indent=2)
+        # with (open(feat_extract_path_scaled, "w", encoding="utf-8")) as f:
+        #     json.dump(conv_data_scaled, f, indent=2)
 
-        feat_extract_path_scaled_partial = os.path.join(self.res_dir, f"{bench_name}_feature_extract_partial-scaled.json")
-        conv_data_scaled_partial = data_feats.convert_dataframes(feat_extract_df_dict_scaled_partial)
+        # feat_extract_path_scaled_partial = os.path.join(self.res_dir, f"{bench_name}_feature_extract_partial-scaled.json")
+        # conv_data_scaled_partial = data_feats.convert_dataframes(feat_extract_df_dict_scaled_partial)
 
-        with (open(feat_extract_path_scaled_partial, "w", encoding="utf-8")) as f:
-            json.dump(conv_data_scaled_partial, f, indent=2)
+        # with (open(feat_extract_path_scaled_partial, "w", encoding="utf-8")) as f:
+        #     json.dump(conv_data_scaled_partial, f, indent=2)
 
         print(f"[FE] 💾 Feature extraction data stored in {feat_extract_path}")
         
