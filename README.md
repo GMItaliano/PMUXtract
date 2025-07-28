@@ -97,18 +97,20 @@ ExtractAI follows a modular pipeline architecture with five main processing step
 ExtractAI uses a comprehensive configuration system supporting three normalization strategies:
 
 ### Normalization Methods
-- **"total"**: Apply scaling before correlation analysis (recommended for heterogeneous events)
+- **"total"**: Apply scaling before correlation analysis (🏆 **RECOMMENDED**)
 - **"partial"**: Apply scaling after filtering but before ML analysis
 - **"none"**: No scaling applied (for homogeneous event types)
+
+> 📊 **For detailed analysis and empirical comparison of normalization methods, see [Instructions/normalization_analysis.md](Instructions/normalization_analysis.md)**
 
 ### Key Configuration Parameters
 ```python
 fe_config = {
     "clean_files": True,                # Clean previous results
     "use_expanded_feats": False,        # Enable extended statistical features
-    "corr_threshold": 0.9,              # Correlation threshold for event grouping
-    "corr_method": "spearman",          # Correlation method
-    "normalization_method": "partial",  # Scaling strategy
+    "corr_threshold": 0.85,             # Correlation threshold (optimized)
+    "corr_method": "spearman",          # Correlation method (recommended)
+    "normalization_method": "total",    # 🏆 BEST: Scale before correlation
     "machine_learning": {
         "use_mi": False,                # Enable Mutual Information
         "use_sfs": True,                # Enable Sequential Forward Selection
@@ -231,8 +233,8 @@ paths = {
 config = {
     "clean_files": True,
     "use_expanded_feats": False,
-    "corr_threshold": 0.8,
-    "normalization_method": "partial",
+    "corr_threshold": 0.85,            # Optimized threshold
+    "normalization_method": "total",   # 🏆 Recommended method
     # ... other parameters
 }
 
