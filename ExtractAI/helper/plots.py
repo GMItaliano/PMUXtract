@@ -24,7 +24,7 @@ def store_correlations_plots(matrix, plots_path, name, color_map="crest", scaled
     plt.title(f"Correlation of Events for {clean_name}")
 
     # Define full path for saving the plot
-    plot_filename = os.path.join(plots_path, f"{clean_name}_{color_map}_correlation_{"_scaled" if scaled else ""}.png")
+    plot_filename = os.path.join(plots_path, f"{clean_name}_{color_map}_correlation_{scaled}.png")
 
     # Save the plot as a PNG file
     plt.savefig(plot_filename, dpi=300, bbox_inches="tight")
@@ -103,7 +103,7 @@ def visualize_event_graph_to_file(similar_pairs, importance_df, representatives=
     plt.title("Event Correlation Graph with Representatives Highlighted")
     plt.axis('off')
     plt.tight_layout()
-    plt.savefig(file_path+f"/nx_event_graph{"_scaled" if scaled else ""}.png")
+    plt.savefig(file_path+f"/nx_event_graph{scaled}.png")
     plt.close()
 
 
