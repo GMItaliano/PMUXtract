@@ -16,10 +16,10 @@ from sklearn.decomposition import PCA
 from sklearn.feature_selection import mutual_info_regression, SequentialFeatureSelector
 from sklearn.tree import DecisionTreeRegressor
 from sklearn import linear_model
-from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import StratifiedKFold  # for classification tasks
 from sklearn.preprocessing import RobustScaler
-
+from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import MinMaxScaler
 
 # Store format
 import json
@@ -33,6 +33,10 @@ sys.path.append(project_root)
 from ExtractAI import data_feats
 from ExtractAI.helper import helper
 from ExtractAI.helper import plots
+from ExtractAI.helper import normalize
+from ExtractAI.algorithms import ml as feat_reduction
+from ExtractAI.algorithms import pca
+
 
 
 PRINT_FLAG = 0
@@ -132,8 +136,8 @@ class feature_extraction:
         """
         Given a correlation matrix and the list of similar event pairs (corr > threshold),
         this function determines which similar events have higher importance based on:
-        - Mean ev_value (high activity)
-        - Variance (fluctuation across setups)
+        - Interference impact (relative difference from solo baseline)
+        - Variance in interference impact (fluctuation across interference scenarios)
         - Event connectivity (number of times an event appears in high-correlation pairs)
         
         Parameters:
@@ -141,13 +145,38 @@ class feature_extraction:
         - event_data: DataFrame where columns are ev_names and rows contain ev_values for different setups
         
         Returns:
-        - DataFrame ranking events by importance
+        - DataFrame ranking events by importance based on interference sensitivity
         """
 
         events = event_data.columns.tolist()
         importance = pd.DataFrame(index=events)
-        importance['mean'] = event_data.mean()
-        importance['variance'] = event_data.var()
+        
+        # Get baseline (solo) values - assuming first row is solo scenario
+        baseline_values = event_data.iloc[0]  # Solo scenario should be first
+        
+        # Calculate relative differences from baseline for each scenario
+        relative_differences = pd.DataFrame(index=event_data.index, columns=events)
+        
+        for scenario_idx in range(len(event_data)):
+            for event in events:
+                baseline_val = baseline_values[event]
+                current_val = event_data.iloc[scenario_idx][event]
+                
+                if baseline_val != 0:
+                    # Relative change: (interference - baseline) / baseline
+                    relative_diff = (current_val - baseline_val) / baseline_val
+                else:
+                    # Handle zero baseline case
+                    relative_diff = 0 if current_val == 0 else 1.0
+                
+                relative_differences.iloc[scenario_idx][event] = relative_diff
+        
+        # Use absolute relative differences to measure interference impact
+        abs_relative_diffs = relative_differences.abs()
+        
+        # Calculate importance metrics based on interference impact
+        importance['interference_impact'] = abs_relative_diffs.mean()  # Average interference impact
+        importance['interference_variance'] = abs_relative_diffs.var()  # Variability in interference impact
         
         # Count frequency from similar_pairs
         freq = {event: 0 for event in events}
@@ -156,18 +185,18 @@ class feature_extraction:
             freq[e2] += 1
         importance['similarity_count'] = pd.Series(freq)
         
-        # Composite score: lower rank values are better, so sum the ranks (using descending order)
+        # Composite score: prioritize events with high interference impact and variance
         importance['score'] = (
-            importance['mean'].rank(ascending=False) +
-            importance['variance'].rank(ascending=False) +
+            importance['interference_impact'].rank(ascending=False) +
+            importance['interference_variance'].rank(ascending=False) +
             importance['similarity_count'].rank(ascending=False)
         )
-        importance = importance.sort_values('score', ascending=True)
+        importance = importance.sort_values('score', ascending=True) # Lower score = more important as it has more impact
 
 
-        logging.info(f"=== Event Importance ===")
+        logging.info(f"=== Event Importance (Interference Impact) ===")
         for event, row in importance.iterrows():
-            logging.info(f"{event}: {row['score']} (mean: {row['mean']}, var: {row['variance']}, sim: {row['similarity_count']})")
+            logging.info(f"{event}: score={row['score']:.2f} (impact={row['interference_impact']:.3f}, var={row['interference_variance']:.3f}, sim={row['similarity_count']})")
         logging.info("======= END =======")
 
         return importance
@@ -196,7 +225,7 @@ class feature_extraction:
                 logging.warning(f"[FE] ⚠️ Missing events in importance_df for component {i}: {missing}")
                 continue
 
-            comp_df = importance_df.loc[comp_events].sort_values("score")
+            comp_df = importance_df.loc[comp_events].sort_values("score", ascending=True)
             comp_size = len(comp_df)
 
             if comp_size >= min_component_size:
@@ -211,7 +240,6 @@ class feature_extraction:
 
         # Add best isolated events
         if max_isolated_size:
-            isolated_scores.sort(key=lambda x: x[1])  # sort by score
             top_isolated = [e for e, _ in isolated_scores[:max_isolated_size]]
             representatives.extend(top_isolated)
             logging.info(f"[FE] ➕ Added {len(top_isolated)} best isolated events: {top_isolated}")
