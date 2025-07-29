@@ -484,7 +484,7 @@ class feature_extraction:
             "pca_ev_extract": self.fe_config["pca"]["pca_ev_extract"]
         }
                         
-        transformed, explained_var, top_features, top_events = pca.pca_application(data, selected_feats, config, logger=logging)
+        transformed, explained_var, top_features, top_events = pca.pca_feats_application(data, selected_feats, config, logger=logging)
         
 
         return transformed, explained_var, top_features, top_events
