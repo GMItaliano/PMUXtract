@@ -886,18 +886,19 @@ class feature_extraction:
         # pm_data_zeros_removed = data_filter_result['filtered_raw_data']
         
         # Step 3 - Apply Correlation
-        # Step 3 - Apply Correlation
-        if normalization_method == "total":
-            representative_events = self.apply_correlation(pm_data_scaled_filtered, bench_name, scaled=True)
-            data_for_ml = pm_data_scaled_filtered
-        elif normalization_method == "partial":
-            representative_events = self.apply_correlation(pm_data_filtered, bench_name)
-            data_for_ml = self.apply_normalization(pm_data_filtered)
-        else:  # normalization_method == "none"
-            representative_events = self.apply_correlation(pm_data_filtered, bench_name)
-            data_for_ml = pm_data_filtered
+        # if normalization_method == "total":
+        #     representative_events = self.apply_correlation(pm_data_scaled_filtered, bench_name, scaled=normalization_method)
+        #     data_for_ml = pm_data_scaled_filtered
+        # elif normalization_method == "partial":
+        #     representative_events = self.apply_correlation(pm_data_filtered, bench_name)
+        #     data_for_ml = self.apply_normalization(pm_data_filtered)
+        # else:  # normalization_method == "none"
+        #     representative_events = self.apply_correlation(pm_data_filtered, bench_name)
+        #     data_for_ml = pm_data_filtered
 
-        #pm_data_scaled = self.apply_normalization(pm_data_filtered)
+        representative_events = self.apply_correlation(pm_data_filtered, bench_name)
+        #temp_data_for_ml = self.apply_normalization_by_event(pm_data)
+        data_for_ml, _, _ = self.process_feats(pm_data_scaled_across_scenarios, pm_data_scaled, bench_name)
 
         # Step 4 - Apply ML stats Filtering
         data_complete, filt_stats_index, filt_stats_name = self.apply_ml_stats_filtering(data_for_ml, representative_events, bench_name)
@@ -908,6 +909,7 @@ class feature_extraction:
 
         feat_extract_df_dict = {
             "representative_events": representative_events,
+            "ml_method_used": "MI + SFS" if (self.fe_config["machine_learning"]["use_mi"] and self.fe_config["machine_learning"]["use_sfs"]) else "MI" if self.fe_config["machine_learning"]["use_mi"] else "SFS",
             "ml_feat_indices": filt_stats_index,
             "ml_feat_names": filt_stats_name,
             "pca_explained_var": pca_explained_var,
@@ -921,6 +923,10 @@ class feature_extraction:
 
         with (open(feat_extract_path, "w", encoding="utf-8")) as f:
             json.dump(conv_data, f, indent=2)
+
+        
+        # Apply Raw Timeseries PCA using the zero-removed data (events filtered to remove zeros)
+        timeseries_results = self.pca_timeseries_application(pm_data_zeros_removed, representative_events)
 
         print(f"[FE] 💾 Feature extraction data stored in {feat_extract_path}")
         
