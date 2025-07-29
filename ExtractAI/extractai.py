@@ -874,16 +874,16 @@ class feature_extraction:
         # Step 1 and 2 - Process the given events: remove 0s and add stats features
         pm_data_filtered, pm_data_scaled_filtered, pm_data_zeros_removed = self.process_feats(pm_data, pm_data_scaled, bench_name)
 
-        # data_filter_result = self.retrieve_constant_events(
-        #     feature_data_dict=pm_data_filtered,
-        #     raw_data_dict=pm_data_zeros_removed,
-        #     bench_name=bench_name,
-        #     variance_threshold=0.15,
-        #     min_scenarios=3
-        # )
+        data_filter_result = self.retrieve_constant_events(
+            feature_data_dict=pm_data_filtered,
+            raw_data_dict=pm_data_zeros_removed,
+            bench_name=bench_name,
+            variance_threshold=0.1,
+            min_scenarios=3
+        )
 
-        # pm_data_filtered = data_filter_result['filtered_feature_data']
-        # pm_data_zeros_removed = data_filter_result['filtered_raw_data']
+        pm_data_filtered = data_filter_result['filtered_feature_data']
+        pm_data_zeros_removed = data_filter_result['filtered_raw_data']
         
         # Step 3 - Apply Correlation
         # if normalization_method == "total":
