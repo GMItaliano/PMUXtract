@@ -570,6 +570,9 @@ class feature_extraction:
     def collect_org_dir(self, org_dir):
         pm_data = {}
         pm_data_scaled = {}
+
+        pm_data_common = {}
+        pm_data_scaled_common = {}
         scale = RobustScaler()
 
         if not os.path.isdir(org_dir):
@@ -596,7 +599,17 @@ class feature_extraction:
                 else:
                     logging.warning(f"[WARN] Skipping {f}")
 
-        return pm_data_scaled, pm_data
+        common_evs = helper.get_common_events_across_scenarios(pm_data)
+        scaled_common_evs = helper.get_common_events_across_scenarios(pm_data_scaled)
+
+        pm_data_common = {
+            scenario: df[common_evs] for scenario, df in pm_data.items()
+        }
+        pm_data_scaled_common = {
+            scenario: df[scaled_common_evs] for scenario, df in pm_data.items()
+        }
+
+        return pm_data_common, pm_data_scaled_common
     
     def process_feats(self, pm_events, pm_evs_scaled, bench):
         """
