@@ -474,81 +474,51 @@ class feature_extraction:
     def pca_application(self, data, selected_feats):
         """
         Filters data_df to the selected events and applies PCA.
+        Enhanced to focus on interference impact by computing differences from baseline.
         Returns the transformed data and the explained variance ratio.
         """
-        n_components=self.fe_config["pca"]["pca_feats"]
-        events_count=self.fe_config["pca"]["pca_ev_extract"]
-        pca_threshold=self.fe_config["pca"]["pca_threshold"]
+
+        config = {
+            "pca_n_components": self.fe_config["pca"]["pca_feats"],
+            "pca_threshold": self.fe_config["pca"]["pca_threshold"], 
+            "pca_ev_extract": self.fe_config["pca"]["pca_ev_extract"]
+        }
                         
-        metadata = data[["scenario", "ev_name", "ev_number"]]
-        features = data.drop(columns=["scenario", "ev_name", "ev_number"])   
-        scaler = StandardScaler()
-        scaled_data = scaler.fit_transform(features)
-        filtered_data = scaled_data[:,selected_feats]
-        filtered_stats = [features.columns[i] for i in selected_feats]
-        logging.debug(f"[PCA] check if the features to use is correct: {filtered_stats}")
-    
-        #filtered_data = data
-        filt_row, filt_columns= filtered_data.shape
-
-        if filt_columns < n_components or filt_row < n_components:
-            logging.debug(f"[FE] <PCA ⚠️> Number of components ({n_components}) exceeds the number of features ({filt_columns if filt_columns < filt_row else filt_row})") 
-            n_components = min(filt_columns, filt_row)
-            logging.debug(f"[FE] <PCA 💡> Number of components adjusted to: {n_components}")
-
-        print(f"[FE] PCA filtered Data: {filtered_data[:3]}")
-        pca = PCA(n_components=n_components)
-        transformed = pca.fit_transform(filtered_data)
-        explained_var = pca.explained_variance_ratio_
-
-        result_list = []
-        pcs_count = 0
-        current_sum = 0
-        for value in explained_var:  
-            if current_sum + value >= pca_threshold:
-                pcs_count += 1
-                break  # Exit the loop when the limit is exceeded
-            pcs_count += 1
-            current_sum += value
-            result_list.append(value)
+        transformed, explained_var, top_features, top_events = pca.pca_application(data, selected_feats, config, logger=logging)
         
-        column_names = [f"PC{i+1}" for i in range(n_components)]
-        transformed_filt = transformed[:, :pcs_count] # Filter the transformed data
-        df_pca_result_filt = pd.DataFrame(transformed_filt, columns=column_names[:pcs_count])
-        df_pca_result_filt["scenario"] = metadata["scenario"]
-        df_pca_result_filt["ev_name"] = metadata["ev_name"]
-
-        print(f"[FE] ✅ PCA Result (first {events_count} rows):")
-        print(df_pca_result_filt[:events_count])
-
-        top_events = self.pca_related_events(df_pca_result_filt, events_count=events_count, filt_columns=column_names[:pcs_count]) # Find the best events after applying PCA
-
-        top_events_ordered = df_pca_result_filt.sort_values(by=["ev_name", "contribution"], ascending=[True, False])
-        cols_to_display = ["ev_name"] + column_names[:pcs_count] + ["contribution"]
-        print("[FE] ✅ PCA Top events based on contribution:")
-        print(top_events_ordered[cols_to_display])
-        agg_dict = {col: "mean" for col in column_names[:pcs_count]}                                    # Compute the mean for each column
-        agg_dict["contribution"] = "mean"                                                               # Compute the mean for the contribution
-        overall_importance = df_pca_result_filt.groupby("ev_name").agg(agg_dict).reset_index()          # Group by the event name and compute the mean
-        overall_importance = overall_importance.sort_values(by="contribution", ascending=False)         # Sort the values by contribution
-        print("[FE] ✅ PCA Overall Event Importance Across All Scenarios:")
-        print(overall_importance)
-
-        loading_scores = pd.DataFrame(pca.components_.T, index=features.columns[selected_feats], columns=column_names)
-        top_features = loading_scores.abs().sort_values(by=column_names[:pcs_count], ascending=False).head(10)
-        print(f"[FE] ✅ PCA Top Features: {top_features}")
-
-        logging.info(f"=== PCA Info === ")
-        logging.info(f"#### Transformed #### \n {transformed}")
-        logging.info(f"#### Explained Var #### \n {explained_var}")
-        logging.info(f"#### Top Features #### \n {top_features}")
-        for scenario, group in df_pca_result_filt.groupby("ev_name"):
-            logging.info(f"#### EV name: {scenario} ####")
-            logging.info(group)
-        logging.info(f"#### Top Events #### \n {top_events}")
-        logging.info(f"==== END ====")
 
         return transformed, explained_var, top_features, top_events
+    
+    def pca_timeseries_application(self, raw_data_dict, representative_events):
+        """
+        Apply PCA to raw timeseries data instead of feature augmentation.
+        
+        This method uses the raw event counts over time to detect interference patterns
+        without losing temporal information through statistical aggregation.
+        """
+        config = {
+            "pca_n_components": self.fe_config["pca"]["pca_feats"],
+            "pca_threshold": self.fe_config["pca"]["pca_threshold"], 
+            "pca_ev_extract": self.fe_config["pca"]["pca_ev_extract"]
+        }
+        
+        try:
+            results = pca.pca_timeseries_application(
+                raw_data_dict=raw_data_dict,
+                representative_events=representative_events,
+                config=config,
+                logger=logging
+            )
+            
+            print(f"[FE] ✅ Raw Timeseries PCA completed successfully")
+            print(f"[FE] Top interference events: {list(results['top_interference_events'].index[:5])}")
+            
+            return results
+            
+        except Exception as e:
+            print(f"[FE] ❌ Error in timeseries PCA: {e}")
+            logging.error(f"Timeseries PCA failed: {e}")
+            return None
     
     
 #####################
