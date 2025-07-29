@@ -257,88 +257,8 @@ class feature_extraction:
 
         return representatives
     
-### Understanding the PCA ###
-    
-    ## Find the best events after applying PCA
-
-    def pca_related_events(self, df_pca_results, events_count=2, filt_columns=None):
-        
-        sorting_value = 0
-        for col in filt_columns: # Compute the sorting value
-            logging.info(f"[FE] PCA Column: {col}")
-            sorting_value += (df_pca_results[col]**2) # 
-
-        #computed a "contribution" column as the Euclidean norm of PC1 and PC2 - This score represents how far an event lies from the origin in the PCA space:
-        df_pca_results["contribution"] = np.sqrt(sorting_value)
-
-        # For each scenario, select the top N events by contribution.
-        top_events_by_scenario = (
-            df_pca_results.groupby("ev_name", group_keys=False)
-            .apply(lambda x: x.nlargest(events_count, "contribution"))
-        )
-
-        # merge the top events across scenarios.
-        # Count the frequency of each event in these top lists.
-        overall_counts = top_events_by_scenario["ev_name"].value_counts().reset_index()
-        overall_counts.columns = ["ev_name", "frequency"]
-
-        # Optionally, compute the average contribution for each event (from the top events).
-        avg_contribution = (
-            top_events_by_scenario.groupby("ev_name")["contribution"]
-            .mean()
-            .reset_index()
-            .rename(columns={"contribution": "avg_contribution"})
-        )
-
-        overall_summary = pd.merge(overall_counts, avg_contribution, on="ev_name")
-
-        # Sort first by frequency (descending) and then by avg_contribution (descending)
-        overall_summary = overall_summary.sort_values(
-            by=["frequency", "avg_contribution"], ascending=[False, False]
-        )
-
-        top_overall = overall_summary.head(events_count)
-
-        print(f"[FE] ✅ PCA Top {events_count} Overall Events:")
-        print(top_overall)
-
-        logging.info(f"=== Top {events_count} Events by Contribution ===")
-        for _, row in top_overall.iterrows():
-            logging.info(f"{row['ev_name']}: {row['frequency']} (avg. contribution: {row['avg_contribution']})")
-        logging.info("======= END =======")
-
-        return top_overall
-    
-    ## Find the best subset of features to use in the model
-    
-    def sfs_application(self, data, target, n_features_to_select=2):      # apply the sequential forward selection to the data
-        estimator = DecisionTreeRegressor()  
-        min_class_size = pd.Series(target).value_counts().min()
-        n_splits = min(5, min_class_size)
-        sfs = SequentialFeatureSelector(estimator, 
-                                        n_features_to_select=n_features_to_select,
-                                        direction='forward',
-                                        scoring="accuracy",
-                                        n_jobs=-1)
-        filtered_data = sfs.fit_transform(data, target)
-        print(f"[FE] ✅ SFS: Selected feature indices: {sfs.get_support(indices=True)}")
-        return  filtered_data, sfs.get_support(indices=True)
 
 
-    def mi_application(self, data, target, n_features_to_select=2):             # apply the mutual information to the data
-        mi_scores = mutual_info_regression(data, target)
-        top_indices = np.argsort(mi_scores)[-n_features_to_select:]
-        filtered_data = data[:, top_indices]
-        print(f"[FE] ✅ MI: Selected feature indices: {top_indices}")
-        return filtered_data, top_indices
-
-    def ml_combined(self, data, target, n_features_to_select=None): 
-
-        mi_data, _ = self.mi_application(data, target, n_features_to_select=(n_features_to_select[0] if n_features_to_select else 4)) 
-
-        final_data, final_indices = self.sfs_application(mi_data, target, n_features_to_select=(n_features_to_select[1] if n_features_to_select else 2))
-
-        return final_data, final_indices
 
 ###########################
 ### Secondary Functions ###
@@ -364,7 +284,7 @@ class feature_extraction:
         
             # Group by ev_name and take mean if there are duplicates,
             # then convert the result into a Series (index: ev_name, value: ev_value)
-            row = df.groupby("ev_name")["ev_value"].mean()
+            row = df.groupby("ev_name")["ev_value"].sum()
             row = row[(row != 0) & (~row.isna())] # Check if no 0 value is stored
             rows.append(row)
 
