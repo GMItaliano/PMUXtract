@@ -553,8 +553,8 @@ class feature_extraction:
             merged_df.append(df)
         
         df_all = pd.concat(merged_df, ignore_index=True)
-        df_mean = df_all.groupby(["scenario", "ev_name", "ev_number"]).mean().reset_index()
-        df_data = df_mean[df_mean["ev_name"].isin(representative_evs)].copy()
+        # df_mean = df_all.groupby(["scenario", "ev_name", "ev_number"]).mean().reset_index()
+        df_data = df_all[df_all["ev_name"].isin(representative_evs)].copy()
         df_data = df_data.reset_index(drop=True)
 
         df_data.to_csv(os.path.join(self.res_dir, f"{bench_name}_complete_selected_evs.csv"), index=False)
