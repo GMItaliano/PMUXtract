@@ -619,6 +619,7 @@ class feature_extraction:
         use_expanded_feats=self.fe_config["use_expanded_feats"]
         pm_data_filt = {}
         pm_data_scaled_filt = {}
+        pm_data_zeros_removed = {}
 
         for itype in pm_events:
             setup = pm_events[itype]
@@ -631,6 +632,7 @@ class feature_extraction:
             ev_results = {}
             counter_results = []
             only_ev_res = []
+            valid_events = []  # Keep track of events with non-zero values
 
             logging.info(f"[FE] Processing {itype}...")
 
@@ -667,9 +669,13 @@ class feature_extraction:
                         scaled_ev_results = scaled_ev_results | scaled_feats
                         counter_results.append(ev_results)
                         only_ev_res.append(scaled_ev_results)
+                        valid_events.append(ev_name)  # Track valid events
                     else: 
                         # Removing Events that are 0
                         logging.info(f"[REMOVED] Event: {ev_name}, due to being 0")
+                
+                # Create DataFrame with only non-zero events for timeseries PCA
+                zeros_removed_df = scaled_setup[valid_events].copy() if valid_events else pd.DataFrame()
 
                 # Check if there are repeated events in the dataframe and store the events that are not NULL in .csv 
                 filename_default = f"{itype}_sum.csv"
@@ -683,8 +689,14 @@ class feature_extraction:
                 if itype not in pm_data_filt: # Create a dict with all the interference scenarios without repeated and filtered events 
                     pm_data_filt[itype] = counter_results
                     pm_data_scaled_filt[itype] = only_ev_res
+                    pm_data_zeros_removed[itype] = zeros_removed_df
+
+                    zeros_rem_common_evs = helper.get_common_events_across_scenarios(pm_data_zeros_removed)
+                    pm_data_zeros_removed_common = {
+                        scenario: df[zeros_rem_common_evs] for scenario, df in pm_data_zeros_removed.items()
+                    }
         
-        return pm_data_filt, pm_data_scaled_filt
+        return pm_data_filt, pm_data_scaled_filt, pm_data_zeros_removed_common
 
 ###################################################
 ### Main Function to run the feature extraction ###
