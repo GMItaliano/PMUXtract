@@ -954,10 +954,11 @@ if __name__ == "__main__":
             "use_expanded_feats": False,        # Use expanded features
             "corr_threshold": 0.9,              # Correlation threshold
             "corr_method" : "spearman",
+            "normalization_method": "none",     # Added missing config
             "machine_learning": {               # SFS and MI setup
                 "use_mi": False,                # Enable MI
                 "use_sfs": True,                # Enable SFS
-                "mi_feats": 0,                  # How many features to reduce to in MI 
+                "mi_feats": 5,                  # Fixed: was 0, now meaningful value
                 "sfs_feats": 7,                 # How many features to reduce to in SFS
             },
             "pca": {
