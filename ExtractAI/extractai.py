@@ -525,6 +525,150 @@ class feature_extraction:
 ### Main Function ###
 #####################
 
+    def retrieve_constant_events(self, feature_data_dict, raw_data_dict, bench_name, variance_threshold=0.15, min_scenarios=3):
+        """
+        Analyzes feature-augmented data to identify events with high variance between scenarios
+        and retrieves both feature and raw data for those events.
+        
+        This function combines variance analysis with data retrieval to focus on events
+        that show significant sensitivity to different interference patterns.
+        """
+        
+        print(f"[FE] 🔍 Starting constant events retrieval for {bench_name}")
+        
+        # Step 1: Prepare feature data for variance analysis
+        # Convert feature data dict to DataFrame format expected by helper function
+        merged_feature_df = []
+        
+        for scenario, data in feature_data_dict.items():
+            if isinstance(data, list):
+                # Convert list of dictionaries to DataFrame
+                df = pd.DataFrame(data)
+            else:
+                df = data.copy()
+            
+            # Ensure scenario column exists
+            df['scenario'] = scenario
+            merged_feature_df.append(df)
+        
+        # Combine all scenarios into single DataFrame
+        combined_feature_df = pd.concat(merged_feature_df, ignore_index=True)
+        
+        print(f"[FE] Combined feature data shape: {combined_feature_df.shape}")
+        print(f"[FE] Available scenarios: {combined_feature_df['scenario'].unique()}")
+        print(f"[FE] Total unique events: {combined_feature_df['ev_name'].nunique()}")
+        
+        # Step 2: Apply variance analysis using helper function
+        high_variance_events, variance_analysis = helper.filter_events_by_scenario_variance(
+            data_df=combined_feature_df,
+            variance_threshold=variance_threshold,
+            min_scenarios=min_scenarios
+        )
+        
+        print(f"[FE] ✅ Identified {len(high_variance_events)} high-variance events")
+        
+        # Step 3: Retrieve data for high-variance events using helper function
+        if high_variance_events:
+            retrieved_data = helper.retrieve_event_data(
+                feature_data_dict=feature_data_dict,
+                raw_data_dict=raw_data_dict,
+                event_names=high_variance_events,
+                scenarios=None  # Retrieve for all available scenarios
+            )
+            
+            print(f"[FE] 📊 Data retrieval completed:")
+            print(f"[FE] Available events in both datasets: {len(retrieved_data['available_events'])}")
+            print(f"[FE] Available scenarios: {len(retrieved_data['available_scenarios'])}")
+            
+            # Log top variable events for the benchmark
+            logging.info(f"=== High Variance Events for {bench_name} ===")
+            logging.info(f"Variance threshold: {variance_threshold}")
+            logging.info(f"Min scenarios: {min_scenarios}")
+            logging.info(f"Total high variance events: {len(high_variance_events)}")
+            
+            for i, event in enumerate(high_variance_events[:10]):  # Log top 10
+                if event in variance_analysis:
+                    stats = variance_analysis[event]
+                    logging.info(f"{i+1}. {event}: CoV={stats['coefficient_of_variation']:.3f}, "
+                                f"Mean={stats['mean_across_scenarios']:.2f}, "
+                                f"Scenarios={stats['scenario_count']}")
+            logging.info("======= END =======")
+            
+        else:
+            print(f"[FE] ⚠️ No high-variance events found with threshold {variance_threshold}")
+            retrieved_data = {
+                'feature_data': {},
+                'raw_data': {},
+                'available_scenarios': [],
+                'available_events': [],
+                'missing_events': [],
+                'missing_scenarios': []
+            }
+        
+        # Step 4: Filter original data to include only high-variance events
+        filtered_feature_data = {}
+        filtered_raw_data = {}
+        
+        if high_variance_events:
+            # Filter feature data dictionaries to only include high-variance events
+            for scenario, data in feature_data_dict.items():
+                if isinstance(data, list):
+                    # Filter list of dictionaries
+                    filtered_data = [row for row in data if row.get('ev_name') in high_variance_events]
+                    filtered_feature_data[scenario] = filtered_data
+                else:
+                    # Filter DataFrame
+                    if 'ev_name' in data.columns:
+                        filtered_data = data[data['ev_name'].isin(high_variance_events)].copy()
+                        filtered_feature_data[scenario] = filtered_data
+                    else:
+                        filtered_feature_data[scenario] = data.copy()
+            
+            # Filter raw data dictionaries to only include high-variance events
+            for scenario, data in raw_data_dict.items():
+                # Get intersection of high-variance events and available columns
+                available_high_var_events = [ev for ev in high_variance_events if ev in data.columns]
+                if available_high_var_events:
+                    filtered_data = data[available_high_var_events].copy()
+                    filtered_raw_data[scenario] = filtered_data
+                else:
+                    # Keep empty DataFrame with same index if no high-variance events found
+                    filtered_raw_data[scenario] = pd.DataFrame(index=data.index)
+            
+            print(f"[FE] 📊 Filtered data summary:")
+            print(f"[FE] Feature data scenarios: {len(filtered_feature_data)}")
+            print(f"[FE] Raw data scenarios: {len(filtered_raw_data)}")
+            
+            # Summary of filtered data
+            for scenario in filtered_feature_data:
+                feature_count = len(filtered_feature_data[scenario]) if isinstance(filtered_feature_data[scenario], list) else len(filtered_feature_data[scenario])
+                raw_cols = len(filtered_raw_data.get(scenario, pd.DataFrame()).columns)
+                print(f"[FE]   {scenario}: {feature_count} feature rows, {raw_cols} raw event columns")
+            
+        else:
+            print(f"[FE] ⚠️ No high-variance events found - returning empty filtered datasets")
+            # Return empty structures maintaining the same format
+            for scenario in feature_data_dict:
+                filtered_feature_data[scenario] = [] if isinstance(feature_data_dict[scenario], list) else pd.DataFrame()
+            for scenario in raw_data_dict:
+                filtered_raw_data[scenario] = pd.DataFrame(index=raw_data_dict[scenario].index)
+        
+        # Step 5: Return comprehensive results with filtered data
+        return {
+            'high_variance_events': high_variance_events,
+            'variance_analysis': variance_analysis,
+            'filtered_feature_data': filtered_feature_data,  # Only high-variance events
+            'filtered_raw_data': filtered_raw_data,          # Only high-variance events
+            'original_retrieved_data': retrieved_data,       # Full retrieved data for reference
+            'config': {
+                'variance_threshold': variance_threshold,
+                'min_scenarios': min_scenarios,
+                'bench_name': bench_name
+            }
+        }
+
+
+
     def apply_correlation(self, dict, bench_name, scaled=None):
 
         threshold=self.fe_config["corr_threshold"]
@@ -717,21 +861,30 @@ class feature_extraction:
 
         log_dir = os.path.join(self.res_dir, "logs")
         logging = helper.setup_logging(log_dir)
-        normalization_method = self.fe_config["normalization_method"]
+        normalization_method = self.fe_config.get("normalization_method", "none")
 
         pm_data = []
         pm_data_scaled = []
         pm_partial_scaled_data = []
     
         # Step 0 - Retrieve the events from the given organized directory
-        pm_data_scaled, pm_data = self.collect_org_dir(organized_dir)
+        pm_data, pm_data_scaled = self.collect_org_dir(organized_dir)
+        pm_data_scaled_across_scenarios = normalize.normalize_per_event_across_scenarios(pm_data)
 
         # Step 1 and 2 - Process the given events: remove 0s and add stats features
-        pm_data_filtered, pm_data_scaled_filtered = self.process_feats(pm_data, pm_data_scaled, bench_name)
+        pm_data_filtered, pm_data_scaled_filtered, pm_data_zeros_removed = self.process_feats(pm_data, pm_data_scaled, bench_name)
 
-        if normalization_method == "partial":
-            pm_partial_scaled_data = self.apply_normalization(pm_data_filtered)
+        # data_filter_result = self.retrieve_constant_events(
+        #     feature_data_dict=pm_data_filtered,
+        #     raw_data_dict=pm_data_zeros_removed,
+        #     bench_name=bench_name,
+        #     variance_threshold=0.15,
+        #     min_scenarios=3
+        # )
 
+        # pm_data_filtered = data_filter_result['filtered_feature_data']
+        # pm_data_zeros_removed = data_filter_result['filtered_raw_data']
+        
         # Step 3 - Apply Correlation
         # Step 3 - Apply Correlation
         if normalization_method == "total":
