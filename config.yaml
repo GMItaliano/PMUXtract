@@ -9,16 +9,18 @@ ExtractAI:
     "clean_files": True                 # Clean files after extraction
     "use_expanded_feats": False         # Use expanded features
     "normalization_method": "partial"
-    "corr_threshold": 0.95             # Correlation threshold
+    "remove_low_variance": True        # Enable low-variance event removal
+    "variance_tolerance": 0.3          # Threshold for low-variance removal (0.0-1.0)
+    "corr_threshold": 0.82            # Correlation threshold
     "corr_method" : "kendall"
     "machine_learning":                 # SFS and MI setup
         "use_mi": False                 # Enable MI
         "use_sfs": True                 # Enable SFS
-        "mi_feats": 5                   # How many features to reduce to in MI 
-        "sfs_feats": 5                 # How many features to reduce to in SFS
+        "mi_feats": 8                   # How many features to reduce to in MI
+        "sfs_feats": 7                   # How many features to reduce to in SFS
 
     "pca": 
-        "use_pca": True                 # Enable PCA
-        "pca_feats": 4                 # How many features to use in PCA
-        "pca_threshold": 0.9            # PCA threshold
-        "pca_ev_extract": 6            # How many events to extract in PCA
+        "use_pca": True                   # Enable PCA
+        "pca_feats": 8                    # How many features to use in PCA
+        "pca_threshold": 0.99             # PCA threshold
+        "pca_ev_extract": 6               # How many events to extract in PCA
