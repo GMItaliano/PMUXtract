@@ -1,0 +1,44 @@
+# ExtractAI Framework Requirements
+# Core data processing and numerical libraries
+numpy>=1.21.0
+pandas>=1.3.0
+scipy>=1.7.0
+
+# Machine learning and data science libraries
+scikit-learn>=1.0.0
+
+# Visualization libraries
+matplotlib>=3.5.0
+seaborn>=0.11.0
+
+# Network analysis
+networkx>=2.6.0
+
+# Configuration and serialization
+PyYAML>=5.4.0
+
+# Standard library modules (included with Python, listed for reference):
+# - os
+# - sys
+# - csv
+# - json
+# - logging
+# - glob
+# - shutil
+# - re
+# - datetime
+# - collections
+# - math
+# - statistics
+# - hashlib
+# - subprocess
+# - argparse
+# - time
+
+# Note: This requirements.txt covers all dependencies needed for:
+# - Core ExtractAI framework (extractai.py, data_feats.py, helper modules)
+# - Machine learning algorithms (ml.py, pca.py)
+# - Plotting and visualization (plots.py)
+# - Data normalization (normalize.py)
+# - Analysis scripts in Instructions/analysis_scripts/
+# - Main execution script (run_extractai.py)

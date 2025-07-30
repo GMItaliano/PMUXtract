@@ -5,13 +5,82 @@ This guide provides detailed instructions for configuring and running the Extrac
 ## Prerequisites
 
 - Python 3.8 or higher
-- Required Python packages (install via `pip install -r requirements.txt`):
-  - numpy
-  - pandas
-  - scikit-learn
-  - networkx
-  - matplotlib
-  - scipy
+- Git (for cloning the repository)
+
+## Installation
+
+### Step 1: Clone the Repository
+```bash
+git clone https://github.com/GMItaliano/ExtractAI.git
+cd ExtractAI
+```
+
+### Step 2: Install Dependencies
+```bash
+# Install all required packages from requirements.txt
+pip install -r Instructions/requirements.txt
+```
+
+Alternatively, you can install dependencies manually:
+```bash
+pip install numpy>=1.21.0 pandas>=1.3.0 scipy>=1.7.0 scikit-learn>=1.0.0 matplotlib>=3.5.0 seaborn>=0.11.0 networkx>=2.6.0 PyYAML>=5.4.0
+```
+
+### Step 3: Verify Installation
+```bash
+# Test the framework
+python -c "from ExtractAI.extractai import feature_extraction; print('ExtractAI installed successfully!')"
+```
+
+> **Note**: The `requirements.txt` file includes all necessary dependencies:
+> - Core libraries: numpy, pandas, scipy
+> - Machine learning: scikit-learn  
+> - Visualization: matplotlib, seaborn
+> - Graph analysis: networkx
+> - Configuration: PyYAML
+> 
+> See `Instructions/requirements.txt` for complete version specifications.
+
+## Getting Started
+
+After successful installation, follow these steps to run your first feature extraction:
+
+### Quick Test Run
+```bash
+# Navigate to ExtractAI directory
+cd ExtractAI
+
+# Create a basic config file
+cat > config.yaml << EOF
+Paths:
+  framework: True
+  root_dir: $(pwd)
+  wrk_dir: /path/to/your/organized_data
+  res_dir: $(pwd)/results
+
+ExtractAI:
+  clean_files: True
+  corr_threshold: 0.9
+  machine_learning:
+    use_sfs: True
+    sfs_feats: 5
+  pca:
+    use_pca: True
+    pca_feats: 3
+EOF
+
+# Run the framework
+python run_extractai.py
+```
+
+### Expected Output
+After successful execution, you'll find:
+- `results/plots/` - Correlation matrices and event graphs
+- `results/logs/` - Detailed execution logs
+- `results/*.json` - Feature extraction results
+- `results/*.csv` - Processed event data
+
+> **Next Steps**: Read the sections below for detailed configuration and data organization requirements.
 
 ## 1. Configure the Framework
 

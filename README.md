@@ -110,7 +110,7 @@ fe_config = {
     "use_expanded_feats": False,        # Enable extended statistical features
     "corr_threshold": 0.85,             # Correlation threshold (optimized)
     "corr_method": "spearman",          # Correlation method (recommended)
-    "normalization_method": "total",    # 🏆 BEST: Scale before correlation
+    #"normalization_method": "total",    # 🏆 BEST: Scale before correlation
     "machine_learning": {
         "use_mi": False,                # Enable Mutual Information
         "use_sfs": True,                # Enable Sequential Forward Selection
@@ -130,27 +130,94 @@ fe_config = {
 ## 📦 Installation & Setup
 
 ### Prerequisites
-- Python 3.8+
-- Required packages: numpy, pandas, scikit-learn, networkx, matplotlib
+- Python 3.8+ 
+- Git
+- Minimum 1GB RAM (for processing large datasets)
+- Linux/macOS/Windows (tested on Linux)
 
 ### Installation
 
+#### Option 1: Quick Install
 ```bash
-git clone https://github.com/<your-username>/extractai.git
+# Clone the repository
+git clone https://github.com/GMItaliano/ExtractAI.git
 cd ExtractAI
-pip install -r requirements.txt  # Install dependencies
+
+# Install all dependencies
+pip install -r Instructions/requirements.txt
+
+# Verify installation
+python -c "from ExtractAI.extractai import feature_extraction; print('✅ ExtractAI installed successfully!')"
+```
+
+#### Option 2: Manual Dependencies
+```bash
+git clone https://github.com/GMItaliano/ExtractAI.git
+cd ExtractAI
+
+# Install individual packages
+pip install numpy>=1.21.0 pandas>=1.3.0 scipy>=1.7.0 scikit-learn>=1.0.0 matplotlib>=3.5.0 seaborn>=0.11.0 networkx>=2.6.0 PyYAML>=5.4.0
+```
+
+#### Option 3: Virtual Environment (Recommended)
+```bash
+# Clone and setup isolated environment
+git clone https://github.com/GMItaliano/ExtractAI.git
+cd ExtractAI
+
+# Create virtual environment
+python -m venv extractai_env
+source extractai_env/bin/activate  # On Windows: extractai_env\Scripts\activate
+
+# Install dependencies
+pip install -r Instructions/requirements.txt
 ```
 
 ### Quick Start
-```bash
-# 1. Prepare your configuration
-cp config.yaml.example config.yaml
-# Edit config.yaml with your paths and parameters
 
-# 2. Run feature extraction
+#### 1. Basic Setup
+```bash
+# After installation, create your configuration
+cd ExtractAI
+
+# Create config.yaml (see Instructions/instructions.md for full options)
+cat > config.yaml << EOF
+Paths:
+  framework: True
+  root_dir: $(pwd)
+  wrk_dir: /path/to/your/data
+  res_dir: $(pwd)/results
+
+ExtractAI:
+  clean_files: True
+  corr_threshold: 0.9
+  machine_learning:
+    use_sfs: True
+    sfs_feats: 5
+  pca:
+    use_pca: True
+    pca_feats: 3
+EOF
+```
+
+#### 2. Run Feature Extraction
+```bash
+# Execute the framework
 python run_extractai.py
 
-# Or run directly with custom config
+# Results will be saved to results/ directory
+ls results/  # Check generated files
+```
+
+#### 3. Analyze Results
+```bash
+# View generated plots
+ls results/plots/          # Correlation matrices and graphs
+cat results/logs/*.log     # Detailed execution logs
+python -c "import json; print(json.load(open('results/*_feature_extract.json'))['representative_events'])"
+```
+
+> **💡 Next Steps**: For detailed configuration options and data organization requirements, see `Instructions/instructions.md`.
 python ExtractAI/extractai.py
 ```
 

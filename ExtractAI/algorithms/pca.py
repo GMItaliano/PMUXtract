@@ -207,7 +207,7 @@ def pca_feats_application(data, selected_feats, config, logger=None):
     Enhanced to focus on interference impact by computing differences from baseline.
     Returns the transformed data and the explained variance ratio.
     """
-    n_components=config["pca_feats"]
+    n_components=config["pca_n_components"]
     events_count=config["pca_ev_extract"]
     pca_threshold=config["pca_threshold"]
                     
@@ -378,7 +378,7 @@ def pca_related_events_old(df_pca_results, events_count=2, filt_columns=None, lo
 
         return top_overall
 
-def pca_related_events(self, df_pca_results, events_count=2, filt_columns=None, logger=None):
+def pca_related_events(df_pca_results, events_count=2, filt_columns=None, logger=None):
         
     # Compute contribution as Euclidean norm of principal components
     sorting_value = 0
