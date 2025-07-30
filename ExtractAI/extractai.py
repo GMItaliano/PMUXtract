@@ -520,7 +520,74 @@ class feature_extraction:
             logging.error(f"Timeseries PCA failed: {e}")
             return None
     
-    
+    def remove_low_variance_features(self, dfs, tolerance=0.5):
+        """
+        Remove events that have low variance differences between scenarios.
+        This is a preprocessing step that removes events where the relative difference
+        between max and min variance across scenarios is below the tolerance threshold.
+        """
+        shared_columns = list(set.intersection(*(set(df.columns) for df in dfs.values())))
+        shared_columns.sort()
+        low_var_events = []
+        
+        for event in shared_columns:
+            # Collect variance of this event across all scenarios
+            event_variances = [df[event].var() for df in dfs.values()]
+            max_var = max(event_variances)
+            min_var = min(event_variances)
+            
+            if max_var == 0:  # Avoid division by zero
+                relative_diff = 0
+            else:
+                relative_diff = (max_var - min_var) / max_var
+                
+            # If variance difference is below the threshold, mark for removal
+            if relative_diff < tolerance:
+                low_var_events.append(event)
+        
+        # Create filtered copies without modifying originals
+        filtered_dfs = {}
+        for scenario, df in dfs.items():
+            filtered_dfs[scenario] = df.drop(columns=low_var_events, errors='ignore').copy()
+        
+        # Calculate remaining high-variance events
+        remaining_events = [ev for ev in shared_columns if ev not in low_var_events]
+        total_original_events = len(shared_columns)
+        
+        # Enhanced logging and printing
+        print(f"[FE] 🧹 Low-Variance Event Filtering Results:")
+        print(f"[FE]   📊 Original events: {total_original_events}")
+        print(f"[FE]   ❌ Removed low-variance events: {len(low_var_events)}")
+        print(f"[FE]   ✅ Remaining high-variance events: {len(remaining_events)}")
+        print(f"[FE]   📈 Retention rate: {len(remaining_events)/total_original_events*100:.1f}%")
+        
+        if low_var_events:
+            print(f"[FE] 🗑️ Removed events (variance tolerance < {tolerance}):")
+            for i, event in enumerate(low_var_events[:15]):  # Show first 15
+                print(f"[FE]     {i+1:2d}. {event}")
+            if len(low_var_events) > 15:
+                print(f"[FE]     ... and {len(low_var_events) - 15} more events")
+        
+        if remaining_events:
+            print(f"[FE] ✅ Kept high-variance events (variance tolerance >= {tolerance}):")
+            for i, event in enumerate(remaining_events[:10]):  # Show first 10
+                print(f"[FE]     {i+1:2d}. {event}")
+            if len(remaining_events) > 10:
+                print(f"[FE]     ... and {len(remaining_events) - 10} more events")
+        
+        # Enhanced logging
+        logging.info(f"=== Low Variance Events Filtering Results ===")
+        logging.info(f"Tolerance threshold: {tolerance}")
+        logging.info(f"Original events count: {total_original_events}")
+        logging.info(f"Removed low-variance events count: {len(low_var_events)}")
+        logging.info(f"Remaining high-variance events count: {len(remaining_events)}")
+        logging.info(f"Retention rate: {len(remaining_events)/total_original_events*100:.2f}%")
+        logging.info(f"Removed events: {low_var_events}")
+        logging.info(f"Remaining events: {remaining_events}")
+        logging.info("======= END =======")
+        
+        return filtered_dfs, low_var_events
+
 #####################
 ### Main Function ###
 #####################
@@ -554,9 +621,13 @@ class feature_extraction:
         # Combine all scenarios into single DataFrame
         combined_feature_df = pd.concat(merged_feature_df, ignore_index=True)
         
+        # Store original event count for comparison
+        original_events = combined_feature_df['ev_name'].unique()
+        original_event_count = len(original_events)
+        
         print(f"[FE] Combined feature data shape: {combined_feature_df.shape}")
         print(f"[FE] Available scenarios: {combined_feature_df['scenario'].unique()}")
-        print(f"[FE] Total unique events: {combined_feature_df['ev_name'].nunique()}")
+        print(f"[FE] Total unique events before filtering: {original_event_count}")
         
         # Step 2: Apply variance analysis using helper function
         high_variance_events, variance_analysis = helper.filter_events_by_scenario_variance(
@@ -565,7 +636,33 @@ class feature_extraction:
             min_scenarios=min_scenarios
         )
         
-        print(f"[FE] ✅ Identified {len(high_variance_events)} high-variance events")
+        # Calculate removed events
+        removed_events = [ev for ev in original_events if ev not in high_variance_events]
+        
+        # Enhanced reporting
+        print(f"[FE] 🔍 High-Variance Event Analysis Results:")
+        print(f"[FE]   📊 Original events: {original_event_count}")
+        print(f"[FE]   ✅ High-variance events identified: {len(high_variance_events)}")
+        print(f"[FE]   ❌ Low-variance events removed: {len(removed_events)}")
+        print(f"[FE]   📈 Retention rate: {len(high_variance_events)/original_event_count*100:.1f}%")
+        
+        if removed_events:
+            print(f"[FE] 🗑️ Removed low-variance events (CoV < {variance_threshold}):")
+            for i, event in enumerate(removed_events[:15]):  # Show first 15
+                print(f"[FE]     {i+1:2d}. {event}")
+            if len(removed_events) > 15:
+                print(f"[FE]     ... and {len(removed_events) - 15} more events")
+        
+        if high_variance_events:
+            print(f"[FE] ✅ Kept high-variance events (CoV >= {variance_threshold}):")
+            for i, event in enumerate(high_variance_events[:10]):  # Show first 10
+                if event in variance_analysis:
+                    stats = variance_analysis[event]
+                    print(f"[FE]     {i+1:2d}. {event} (CoV={stats['coefficient_of_variation']:.3f})")
+                else:
+                    print(f"[FE]     {i+1:2d}. {event}")
+            if len(high_variance_events) > 10:
+                print(f"[FE]     ... and {len(high_variance_events) - 10} more events")
         
         # Step 3: Retrieve data for high-variance events using helper function
         if high_variance_events:
@@ -580,22 +677,37 @@ class feature_extraction:
             print(f"[FE] Available events in both datasets: {len(retrieved_data['available_events'])}")
             print(f"[FE] Available scenarios: {len(retrieved_data['available_scenarios'])}")
             
-            # Log top variable events for the benchmark
-            logging.info(f"=== High Variance Events for {bench_name} ===")
-            logging.info(f"Variance threshold: {variance_threshold}")
-            logging.info(f"Min scenarios: {min_scenarios}")
-            logging.info(f"Total high variance events: {len(high_variance_events)}")
+            # Enhanced logging for top variable events
+            logging.info(f"=== High Variance Event Analysis for {bench_name} ===")
+            logging.info(f"Variance threshold (CoV): {variance_threshold}")
+            logging.info(f"Min scenarios required: {min_scenarios}")
+            logging.info(f"Original events count: {original_event_count}")
+            logging.info(f"High variance events identified: {len(high_variance_events)}")
+            logging.info(f"Low variance events removed: {len(removed_events)}")
+            logging.info(f"Retention rate: {len(high_variance_events)/original_event_count*100:.2f}%")
+            logging.info(f"Removed events: {removed_events}")
+            logging.info(f"High variance events: {high_variance_events}")
             
+            # Log detailed stats for top variable events
             for i, event in enumerate(high_variance_events[:10]):  # Log top 10
                 if event in variance_analysis:
                     stats = variance_analysis[event]
-                    logging.info(f"{i+1}. {event}: CoV={stats['coefficient_of_variation']:.3f}, "
+                    logging.info(f"Top {i+1}. {event}: CoV={stats['coefficient_of_variation']:.3f}, "
                                 f"Mean={stats['mean_across_scenarios']:.2f}, "
                                 f"Scenarios={stats['scenario_count']}")
             logging.info("======= END =======")
             
         else:
             print(f"[FE] ⚠️ No high-variance events found with threshold {variance_threshold}")
+            print(f"[FE] 📊 All {original_event_count} events were below variance threshold")
+            
+            # Log when no high-variance events found
+            logging.info(f"=== No High Variance Events Found for {bench_name} ===")
+            logging.info(f"Variance threshold (CoV): {variance_threshold}")
+            logging.info(f"Original events count: {original_event_count}")
+            logging.info(f"All events removed: {list(original_events)}")
+            logging.info("======= END =======")
+            
             retrieved_data = {
                 'feature_data': {},
                 'raw_data': {},
@@ -870,20 +982,61 @@ class feature_extraction:
         # Step 0 - Retrieve the events from the given organized directory
         pm_data, pm_data_scaled = self.collect_org_dir(organized_dir)
         pm_data_scaled_across_scenarios = normalize.normalize_per_event_across_scenarios(pm_data)
+        
+        # Track filtering progress
+        initial_event_count = sum(len(df.columns) for df in pm_data_scaled_across_scenarios.values()) // len(pm_data_scaled_across_scenarios)
+        
+        print(f"[FE] 🏁 Starting Feature Extraction Pipeline for {bench_name}")
+        print(f"[FE] 📊 Initial dataset: {initial_event_count} unique events across {len(pm_data_scaled_across_scenarios)} scenarios")
+
+        # Step 0.5 - Preprocessing: Remove low-variance events (optional preprocessing step)
+        stage1_removed_events = []
+        if self.fe_config.get("remove_low_variance", True):  # Default enabled
+            variance_tolerance = self.fe_config.get("variance_tolerance", 0.4)
+            pm_data_scaled_across_scenarios, stage1_removed_events = self.remove_low_variance_features(
+                pm_data_scaled_across_scenarios, 
+                tolerance=variance_tolerance
+            )
+            remaining_after_stage1 = sum(len(df.columns) for df in pm_data_scaled_across_scenarios.values()) // len(pm_data_scaled_across_scenarios)
+            print(f"[FE] 📊 After Stage 1 (low-variance removal): {remaining_after_stage1} events remaining")
 
         # Step 1 and 2 - Process the given events: remove 0s and add stats features
         pm_data_filtered, pm_data_scaled_filtered, pm_data_zeros_removed = self.process_feats(pm_data, pm_data_scaled, bench_name)
 
+        # Step 2.5 - Advanced variance filtering: Keep events with high variance across scenarios
         data_filter_result = self.retrieve_constant_events(
             feature_data_dict=pm_data_filtered,
             raw_data_dict=pm_data_zeros_removed,
             bench_name=bench_name,
-            variance_threshold=0.1,
+            variance_threshold=0.2,
             min_scenarios=3
         )
 
         pm_data_filtered = data_filter_result['filtered_feature_data']
         pm_data_zeros_removed = data_filter_result['filtered_raw_data']
+        stage2_high_variance_events = data_filter_result['high_variance_events']
+        
+        # Report cumulative filtering results
+        final_event_count = len(stage2_high_variance_events)
+        total_removed = initial_event_count - final_event_count
+        
+        print(f"[FE] 🎯 Filtering Pipeline Summary:")
+        print(f"[FE]   📊 Initial events: {initial_event_count}")
+        print(f"[FE]   🧹 Stage 1 removed (low variance): {len(stage1_removed_events)}")
+        print(f"[FE]   🔍 Stage 2 removed (low CoV): {initial_event_count - len(stage1_removed_events) - final_event_count}")
+        print(f"[FE]   ✅ Final events retained: {final_event_count}")
+        print(f"[FE]   📈 Overall retention rate: {final_event_count/initial_event_count*100:.1f}%")
+        
+        # Enhanced logging for pipeline summary
+        logging.info(f"=== Feature Extraction Pipeline Summary for {bench_name} ===")
+        logging.info(f"Initial events: {initial_event_count}")
+        logging.info(f"Stage 1 - Low variance removal: {len(stage1_removed_events)} events removed")
+        logging.info(f"Stage 2 - CoV filtering: {initial_event_count - len(stage1_removed_events) - final_event_count} events removed")
+        logging.info(f"Final events retained: {final_event_count}")
+        logging.info(f"Overall retention rate: {final_event_count/initial_event_count*100:.2f}%")
+        logging.info(f"Stage 1 removed events: {stage1_removed_events}")
+        logging.info(f"Final retained events: {stage2_high_variance_events}")
+        logging.info("======= END =======")
         
         # Step 3 - Apply Correlation
         # if normalization_method == "total":
@@ -955,6 +1108,8 @@ if __name__ == "__main__":
             "corr_threshold": 0.9,              # Correlation threshold
             "corr_method" : "spearman",
             "normalization_method": "none",     # Added missing config
+            "remove_low_variance": True,        # Enable low-variance event removal
+            "variance_tolerance": 0.3,          # Threshold for low-variance removal (0.0-1.0)
             "machine_learning": {               # SFS and MI setup
                 "use_mi": False,                # Enable MI
                 "use_sfs": True,                # Enable SFS
