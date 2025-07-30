@@ -447,11 +447,14 @@ def pca_related_events(df_pca_results, events_count=2, filt_columns=None, logger
         # - High average contribution (significant in PCA space)
         # - Good spread across PCA components (captures different interference aspects)
         workload_impact = (
-            avg_contribution * 0.25 +                  # Base interference strength
-            coefficient_of_variation * 0.25 +          # Interference sensitivity
-            dynamic_range * 0.2 +                      # Response range to interference
-            pca_spread * 0.15 +                        # Captures multiple interference aspects
-            peak_to_avg_ratio * 0.15                   # Peak interference detection
+            avg_contribution * 0.2 +                  # Base interference strength
+            coefficient_of_variation * 0.5 +          # Interference sensitivity
+            dynamic_range * 0.3 *                       # Response range to interference
+            len(event_data)                       # Frequency of occurrence
+            #pca_spread * 0.15 +                        # Captures multiple interference aspects
+            #peak_to_avg_ratio * 0.25 -                  # Peak interference detection 
+            #stability * 0.1 +                            # Penalize stable events
+            #avg_distance_from_origin * 0.3          # Total interference magnitude
         )
         
         workload_impacts.append({
