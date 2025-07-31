@@ -313,15 +313,6 @@ class feature_extraction:
         
         Uses supervised learning to find which event statistics (mean, variance, etc.) best predict 
         how much interference affects each performance event.
-        
-        Args:
-            baseline_metric: Primary metric to measure interference impact (usually 'ev_value')
-                           This represents the main performance indicator you want to predict
-            
-        Returns:
-            - filtered_data: Reduced feature matrix
-            - feature_indices: Indices of selected features  
-            - feature_names: Names of selected features
             
         Note: Uses baseline_metric (ev_value) as target, but all statistical features as predictors.
               This approach learns: "Which statistical patterns best predict ev_value changes?"
@@ -390,6 +381,7 @@ class feature_extraction:
         metadata_cols = ["scenario", "ev_name", "ev_number"]
         feature_cols = [col for col in df_interference_valid.columns if col not in metadata_cols]
         features_df = df_interference_valid[feature_cols].copy()
+        metadata_df = df_interference_valid[metadata_cols].copy()
         
         # Handle missing values
         if features_df.isnull().any().any():
@@ -457,6 +449,8 @@ class feature_extraction:
             end_filt_data = features_df.iloc[:, end_indices]
         
         filtered_stats = [features_df.columns[i] for i in end_indices]
+        final_dataset = pd.concat([metadata_df.reset_index(drop=True), 
+                                   features_df.reset_index(drop=True)], axis=1)
         
         # Enhanced logging
         method_name = "MI + SFS" if (use_mi and use_sfs) else "MI" if use_mi else "SFS"
@@ -466,9 +460,10 @@ class feature_extraction:
         logging.info(f"#### Selected Features: {filtered_stats} ####")
         logging.info(f"#### Feature Indices: {end_indices} ####")
         logging.info(f"#### Target Impact Range: [{target.min():.3f}, {target.max():.3f}] ####")
+        logging.info(f"#### Target Impact Average: [{target.mean():.3f}] ####")
         logging.info(f"====== END ====== ")
-        
-        return end_filt_data, end_indices, filtered_stats
+
+        return final_dataset, end_indices, filtered_stats
 
     # apply the PCA to the data to retrieve the most important features
     def pca_application(self, data, selected_feats):
@@ -813,15 +808,16 @@ class feature_extraction:
         df_data = df_all[df_all["ev_name"].isin(representative_evs)].copy()
         df_data = df_data.reset_index(drop=True)
 
-        df_data.to_csv(os.path.join(self.res_dir, f"{bench_name}_complete_selected_evs.csv"), index=False)
-
         # ML models to use
         if (use_mi or use_sfs):
-            _, filtered_indices, filtered_stats = self.apply_ml_relevant_features(df_data, 
+            filt_data, filtered_indices, filtered_stats = self.apply_ml_relevant_features(df_data, 
                                                                 use_mi=use_mi, 
                                                                 use_sfs=use_sfs,
                                                                 baseline_metric="ev_value") 
-        return df_data, filtered_indices, filtered_stats
+            
+        filt_data.to_csv(os.path.join(self.res_dir, f"{bench_name}_complete_selected_evs.csv"), index=False)
+
+        return filt_data, filtered_indices, filtered_stats
     
     def collect_org_dir(self, org_dir):
         pm_data = {}
@@ -1051,7 +1047,8 @@ class feature_extraction:
 
         representative_events = self.apply_correlation(pm_data_filtered, bench_name)
         #temp_data_for_ml = self.apply_normalization_by_event(pm_data)
-        data_for_ml, _, _ = self.process_feats(pm_data_scaled_across_scenarios, pm_data_scaled, bench_name)
+        # data_for_ml, _, _ = self.process_feats(pm_data_filtered, pm_data_scaled, bench_name)
+        data_for_ml = normalize.normalize_data_smart(pm_data_filtered)
 
         # Step 4 - Apply ML stats Filtering
         data_complete, filt_stats_index, filt_stats_name = self.apply_ml_stats_filtering(data_for_ml, representative_events, bench_name)
