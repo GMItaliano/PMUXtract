@@ -466,7 +466,7 @@ class feature_extraction:
         return final_dataset, end_indices, filtered_stats
 
     # apply the PCA to the data to retrieve the most important features
-    def pca_application(self, data, selected_feats):
+    def pca_feats_application(self, data, selected_feats):
         """
         Filters data_df to the selected events and applies PCA.
         Enhanced to focus on interference impact by computing differences from baseline.
@@ -1055,7 +1055,7 @@ class feature_extraction:
 
         
         # step 5 - Apply PCA
-        pca_transformed, pca_explained_var, pca_top_features, pca_top_events = self.pca_application(data_complete, selected_feats=filt_stats_index)
+        pca_transformed, pca_explained_var, pca_top_features, pca_top_events = self.pca_feats_application(data_complete, selected_feats=filt_stats_index)
 
         feat_extract_df_dict = {
             "representative_events": representative_events,
