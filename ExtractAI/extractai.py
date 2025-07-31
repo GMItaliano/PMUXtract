@@ -742,12 +742,12 @@ class feature_extraction:
         pm_data_filtered, pm_data_scaled_filtered, pm_data_zeros_removed = self.process_feats(pm_data, pm_data_scaled, bench_name)
 
         # Step 2.5 - Advanced variance filtering: Keep events with high variance across scenarios
-        if self.fe_config.get("remove_low_variance_events", True):
+        if self.fe_config.get("extract_high_variance_events", True):
             data_filter_result = self.retrieve_constant_events(
                 feature_data_dict=pm_data_filtered,
                 raw_data_dict=pm_data_zeros_removed,
                 bench_name=bench_name,
-                variance_threshold=self.fe_config.get("feat_variance_tolerance", 0.3),  # Default threshold
+                variance_threshold=self.fe_config.get("events_variance_tolerance", 0.3),  # Default threshold
                 min_scenarios=3
             )
 

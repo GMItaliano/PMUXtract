@@ -1,7 +1,7 @@
 Paths: {
     "framework": False,
     "root_dir":/home/goncalo/ML-perf/ExtractAI ,  # Root directory for the project, where the config.yaml is located
-    "wrk_dir": /home/goncalo/ML-perf/storage/diogo_values/qsort_small/clean , #/home/goncalo/ML-perf/organized_results/mibench/linux_ps_1000_s_10000/qsort_small_en-perf, # Directory for work files (files for the data to be used), if not set will use the root_dir
+    "wrk_dir": /home/goncalo/ML-perf/storage/diogo_values/susanc_small/clean , #/home/goncalo/ML-perf/organized_results/mibench/linux_ps_1000_s_10000/qsort_small_en-perf, # Directory for work files (files for the data to be used), if not set will use the root_dir
     "res_dir": "", # Directory for results, if not set will use the root_dir/results
 }
 
@@ -9,15 +9,15 @@ ExtractAI:
     "clean_files": True                 # Clean files after extraction
     "use_expanded_feats": False         # Use expanded features
     "normalization_method": "partial"
-    "remove_low_variance": True        # Enable low-variance event removal
-    "variance_tolerance": 0.3          # Threshold for low-variance removal (0.0-1.0)
-    "corr_threshold": 0.82            # Correlation threshold
-    "corr_method" : "kendall"
+    "extract_high_variance_events": True        # Enable high-variance event extraction
+    "events_variance_tolerance": 0.3          # Threshold for feature variance (0.0-1.0)
+    "corr_threshold": 0.99            # Correlation threshold
+    "corr_method" : "spearman"
     "machine_learning":                 # SFS and MI setup
         "use_mi": False                 # Enable MI
         "use_sfs": True                 # Enable SFS
         "mi_feats": 8                   # How many features to reduce to in MI
-        "sfs_feats": 7                   # How many features to reduce to in SFS
+        "sfs_feats": 4                   # How many features to reduce to in SFS
 
     "pca": 
         "use_pca": True                   # Enable PCA
