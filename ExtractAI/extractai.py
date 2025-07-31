@@ -312,7 +312,7 @@ class feature_extraction:
 
         return transformed, explained_var, top_features, top_events
     
-    def pca_timeseries_application(self, raw_data_dict, representative_events):
+    def pca_timeseries_application(self, raw_data_dict, representative_events, selected_feats=None, feats_data=None):
         """
         Apply PCA to raw timeseries data instead of feature augmentation.
         
@@ -330,6 +330,8 @@ class feature_extraction:
                 raw_data_dict=raw_data_dict,
                 representative_events=representative_events,
                 config=config,
+                selected_feats=selected_feats,
+                feats_data=feats_data,
                 logger=logging
             )
             
@@ -777,7 +779,10 @@ class feature_extraction:
         data_complete, filt_stats_index, filt_stats_name = self.apply_ml_stats_filtering(data_for_ml, representative_events, bench_name)
 
         # step 5 - Apply PCA
+        # Apply PCA to the filtered data with features augmented
         pca_transformed, pca_explained_var, pca_top_features, pca_top_events = self.pca_feats_application(data_complete, selected_feats=filt_stats_index)
+        # Apply Raw Timeseries PCA using the zero-removed data (events filtered to remove zeros)
+        timeseries_results = self.pca_timeseries_application(pm_data_zeros_removed, representative_events, selected_feats=filt_stats_name, feats_data=data_complete)
 
         feat_extract_df_dict = {
             "representative_events": representative_events,
@@ -786,8 +791,8 @@ class feature_extraction:
             "ml_feat_names": filt_stats_name,
             "feats-pca_explained_var": pca_explained_var,
             "feats-pca_top_events": pca_top_events,
-            "timeseries-pca_explained_var": timeseries_results['explained_variance'],
-            "timeseries-pca_top_events": timeseries_results['top_interference_events']
+            #"timeseries-pca_explained_var": timeseries_results['explained_variance'],
+            #"timeseries-pca_top_events": timeseries_results['top_interference_events']
         }
 
 
@@ -800,7 +805,6 @@ class feature_extraction:
 
         
         # Apply Raw Timeseries PCA using the zero-removed data (events filtered to remove zeros)
-        timeseries_results = self.pca_timeseries_application(pm_data_zeros_removed, representative_events)
 
         print(f"[FE] 💾 Feature extraction data stored in {feat_extract_path}")
         

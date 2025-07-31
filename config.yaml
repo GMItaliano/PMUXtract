@@ -10,8 +10,8 @@ ExtractAI:
     "use_expanded_feats": False         # Use expanded features
     "normalization_method": "partial"
     "extract_high_variance_events": True        # Enable high-variance event extraction
-    "events_variance_tolerance": 0.3          # Threshold for feature variance (0.0-1.0)
-    "corr_threshold": 0.99            # Correlation threshold
+    "events_variance_tolerance": 0.2          # Threshold for feature variance (0.0-1.0)
+    "corr_threshold": 0.8            # Correlation threshold
     "corr_method" : "spearman"
     "machine_learning":                 # SFS and MI setup
         "use_mi": False                 # Enable MI

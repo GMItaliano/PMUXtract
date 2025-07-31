@@ -8,7 +8,7 @@ from sklearn.decomposition import PCA
 
 #### PCA application with interference impact focus using raw timeseries data
 
-def pca_timeseries_application(raw_data_dict, representative_events, config, logger=None):
+def pca_timeseries_application(raw_data_dict, representative_events, config, selected_feats=None, feats_data=None, logger=None):
     """
     Apply PCA directly to raw timeseries data instead of feature augmentation.
     
@@ -218,51 +218,9 @@ def pca_feats_application(data, selected_feats, config, logger=None):
     filtered_stats = [features.columns[i] for i in selected_feats]
     logger.debug(f"[PCA] check if the features to use is correct: {filtered_stats}")
 
-    # Enhanced: Focus on interference impact by computing baseline differences
-    baseline_data = data[data["scenario"] == "solo"].copy()
-    interference_data = data[data["scenario"] != "solo"].copy()
-    
-    if not baseline_data.empty and not interference_data.empty:
-        # Create baseline lookup for each event
-        baseline_lookup = {}
-        for _, row in baseline_data.iterrows():
-            ev_name = row["ev_name"]
-            baseline_values = row[filtered_stats].values
-            baseline_lookup[ev_name] = baseline_values
-        
-        # Compute interference impact (difference from baseline)
-        impact_rows = []
-        impact_metadata = []
-        
-        for _, row in interference_data.iterrows():
-            ev_name = row["ev_name"]
-            if ev_name in baseline_lookup:
-                current_values = row[filtered_stats].values
-                baseline_values = baseline_lookup[ev_name]
-                # Compute relative change to emphasize interference impact
-                impact = (current_values - baseline_values) / (baseline_values + 1e-8)  # Avoid division by zero
-                impact_rows.append(impact)
-                impact_metadata.append({
-                    "scenario": row["scenario"],
-                    "ev_name": ev_name,
-                    "ev_number": row["ev_number"]
-                })
-        
-        if impact_rows:
-            impact_df = pd.DataFrame(impact_rows, columns=filtered_stats)
-            impact_metadata_df = pd.DataFrame(impact_metadata)
-            
-            print(f"[FE] PCA using interference impact data (shape: {impact_df.shape})")
-            pca_input = impact_df
-            pca_metadata = impact_metadata_df
-        else:
-            print(f"[FE] PCA fallback to original filtered data")
-            pca_input = filtered_data
-            pca_metadata = metadata
-    else:
-        print(f"[FE] PCA using original filtered data (no baseline/interference split)")
-        pca_input = filtered_data
-        pca_metadata = metadata
+    print(f"[FE] PCA using original filtered data (no baseline/interference split)")
+    pca_input = filtered_data
+    pca_metadata = metadata
 
     filt_row, filt_columns = pca_input.shape
 
@@ -352,7 +310,7 @@ def pca_related_events(df_pca_results, data, top_feats=None, events_count=2, fil
     for event_name in df_pca_results["ev_name"].unique():
         event_data = df_pca_results[df_pca_results["ev_name"] == event_name]
 
-        if event_data.empty or scenarios_num < len(event_data):
+        if event_data.empty or len(event_data) < scenarios_num:
             continue
         
         # Calculate impact metrics in PCA space
@@ -362,56 +320,21 @@ def pca_related_events(df_pca_results, data, top_feats=None, events_count=2, fil
         # Basic metrics
         avg_contribution = event_contributions.mean()
 
-        dict_results, result_value = calculate_event_averages_vs_solo(data, event_name, top_feats)
+        dict_results, avg_result_value, sum_result_value, dev_interf_value = calculate_event_averages_vs_solo(data, event_name, top_feats)
 
         workload_impact = (
-            avg_contribution +                  # Base interference strength
-            result_value *          # Interference sensitivity
-            len(event_data)
+            (avg_contribution +                  # Base interference strength
+            avg_result_value +                   # Interference sensitivity
+            sum_result_value) *                   # Total interference
+            dev_interf_value                 # Deviation in interference
         )
-
-        # # Distance from origin in PCA space (indicates total interference magnitude)
-        # distances_from_origin = []
-        # for _, row in event_positions.iterrows():
-        #     distance = np.sqrt(sum(row[col]**2 for col in filt_columns))
-        #     distances_from_origin.append(distance)
-        
-        # avg_distance_from_origin = np.mean(distances_from_origin)
-        # max_distance_from_origin = np.max(distances_from_origin)
-        
-        # # Enhanced interference sensitivity metrics
-        # # 1. Coefficient of Variation: how much the event varies relative to its mean
-        # coefficient_of_variation = contribution_std / (avg_contribution + 1e-8)
-        
-        # # 2. Dynamic Range: ratio of max to min (shows response range)
-        # dynamic_range = max_contribution / (min_contribution + 1e-8)
-        
-        # # 3. PCA Space Spread: how spread out the event is across all principal components
-        # pca_spread = 0
-        # for col in filt_columns:
-        #     col_values = event_positions[col]
-        #     pca_spread += col_values.std()
-        # pca_spread = pca_spread / len(filt_columns)  # Average spread across components
-        
-        # # 4. Peak-to-Average Ratio: measure of interference spikes
-        # peak_to_avg_ratio = max_contribution / (avg_contribution + 1e-8)
-        
-        # # 5. Stability Measure: inverse of coefficient of variation (higher = more stable/consistent)
-        # stability = 1.0 / (coefficient_of_variation + 1e-8)
-        
-        # Enhanced workload impact score focused on interference detection capability
-        # Prioritize events that show:
-        # - High variability (good interference detection)
-        # - High dynamic range (responds well to interference)
-        # - High average contribution (significant in PCA space)
-        # - Good spread across PCA components (captures different interference aspects)
         
         workload_impacts.append({
             "ev_name": event_name,
             "workload_impact": workload_impact,
             "avg_contribution": avg_contribution,
-            #"interf_analysis": dict_results,
-            "interf_analysis_result": result_value,
+            "avg_interf_analysis_result": avg_result_value,
+            "sum_interf_analysis_result": sum_result_value,
             "frequency": len(event_data)  # How often event appears across scenarios
         })
     
@@ -434,7 +357,9 @@ def pca_related_events(df_pca_results, data, top_feats=None, events_count=2, fil
     for _, row in top_workload_events.iterrows():
         logger.info(f"🎯 {row['ev_name']}: impact={row['workload_impact']:.3f}, "
                     f"avg_contribution={row['avg_contribution']:.3f}, "
-                    f"interf_analysis_result={row['interf_analysis_result']:.3f}, freq={row['frequency']}")
+                    f"interf_analysis_result={row['avg_interf_analysis_result']:.3f}, "
+                    f"sum_interf_analysis_result={row['sum_interf_analysis_result']:.3f}, "
+                    f"freq={row['frequency']}")
     logger.info("======= END =======")
 
     return top_workload_events
@@ -536,46 +461,35 @@ def calculate_event_averages_vs_solo(data, event_name, value_columns=None):
         return {col: {'avg_interference': 0, 'solo_baseline': None, 'relative_change': 0} 
                 for col in value_columns}
     
-    # Get solo baseline values
-    solo_data = event_data[event_data["scenario"] == "solo"]
-    
     # Get interference scenario values (excluding solo)
     interference_data = event_data[event_data["scenario"] != "solo"]
     
     results = {}
-    result_value = 0
+    avg_interf_value = 0
+    sum_interf_value = 0
+    dev_interf_value = 0
 
     for column in value_columns:
-        if column not in event_data.columns:
-            print(f"[WARNING] Column '{column}' not found in data for event '{event_name}'")
-            results[column] = {
-                'avg_interference': 0,
-                'solo_baseline': None,
-                'relative_change': 0
-            }
-            continue
-        
-        # Get solo baseline value
-        solo_value = solo_data[column].iloc[0] if not solo_data.empty else None
         
         # Calculate average across interference scenarios
         if interference_data.empty:
-            avg_interference = 0
-            relative_change = 0
+            rel_avg_interference = 0
+            rel_sum_interference = 0
         else:
-            avg_interference = interference_data[column].mean()
-            
-            # Calculate relative change from solo baseline
-            if solo_value is not None and solo_value != 0:
-                relative_change = (avg_interference - solo_value) / solo_value
-            else:
-                relative_change = 0
-        
+            rel_avg_interference = interference_data[column].mean()
+            rel_sum_interference = interference_data[column].sum()
+            rel_dev_interference = interference_data[column].std()
+
         results[column] = {
-            'avg_interference': avg_interference,
-            'solo_baseline': solo_value,
-            'relative_change': relative_change
+            'relative_avg_interference': rel_avg_interference,
+            'relative_sum_interference': rel_sum_interference,
+            'relative_dev_interference': rel_dev_interference
         }
-        result_value += (relative_change + avg_interference)
-    
-    return results, result_value 
+        avg_interf_value += rel_avg_interference
+        sum_interf_value += rel_sum_interference
+        
+        if rel_dev_interference >= 1:
+            rel_dev_interference = 1
+        dev_interf_value += rel_dev_interference
+
+    return results, avg_interf_value, sum_interf_value, dev_interf_value
