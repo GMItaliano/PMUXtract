@@ -1,6 +1,8 @@
 from sklearn.feature_selection import mutual_info_regression, SequentialFeatureSelector
 from sklearn.tree import DecisionTreeRegressor
 from sklearn import linear_model
+import numpy as np
+import pandas as pd 
 
 def sfs_application(data, target, n_features_to_select=2):      # apply the sequential forward selection to the data
     # Validate input data
