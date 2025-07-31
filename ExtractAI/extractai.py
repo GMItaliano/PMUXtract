@@ -977,23 +977,23 @@ class feature_extraction:
     
         # Step 0 - Retrieve the events from the given organized directory
         pm_data, pm_data_scaled = self.collect_org_dir(organized_dir)
-        pm_data_scaled_across_scenarios = normalize.normalize_per_event_across_scenarios(pm_data)
+        pm_data_scaled_across_scenarios = normalize.normalize_data_smart(pm_data)
         
         # Track filtering progress
-        initial_event_count = sum(len(df.columns) for df in pm_data_scaled_across_scenarios.values()) // len(pm_data_scaled_across_scenarios)
+        initial_event_count = sum(len(df.columns) for df in pm_data.values()) // len(pm_data)
         
         print(f"[FE] 🏁 Starting Feature Extraction Pipeline for {bench_name}")
-        print(f"[FE] 📊 Initial dataset: {initial_event_count} unique events across {len(pm_data_scaled_across_scenarios)} scenarios")
+        print(f"[FE] 📊 Initial dataset: {initial_event_count} unique events across {len(pm_data)} scenarios")
 
         # Step 0.5 - Preprocessing: Remove low-variance events (optional preprocessing step)
         stage1_removed_events = []
         if self.fe_config.get("remove_low_variance", True):  # Default enabled
             variance_tolerance = self.fe_config.get("variance_tolerance", 0.4)
-            pm_data_scaled_across_scenarios, stage1_removed_events = self.remove_low_variance_features(
-                pm_data_scaled_across_scenarios, 
+            pm_data, stage1_removed_events = self.remove_low_variance_features(
+                pm_data, 
                 tolerance=variance_tolerance
             )
-            remaining_after_stage1 = sum(len(df.columns) for df in pm_data_scaled_across_scenarios.values()) // len(pm_data_scaled_across_scenarios)
+            remaining_after_stage1 = sum(len(df.columns) for df in pm_data.values()) // len(pm_data)
             print(f"[FE] 📊 After Stage 1 (low-variance removal): {remaining_after_stage1} events remaining")
 
         # Step 1 and 2 - Process the given events: remove 0s and add stats features
