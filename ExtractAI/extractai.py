@@ -739,17 +739,21 @@ class feature_extraction:
         # Step 1 and 2 - Process the given events: remove 0s and add stats features
         pm_data_filtered, pm_data_scaled_filtered, pm_data_zeros_removed = self.process_feats(pm_data, pm_data_scaled, bench_name)
 
+        if normalization_method == "global":
+            pm_data_ml = pm_data_scaled_filtered
+        else:
+            pm_data_ml = pm_data_filtered
+
         # Step 2.5 - Advanced variance filtering: Keep events with high variance across scenarios
         if self.fe_config.get("extract_high_variance_events", True):
             data_filter_result = self.retrieve_constant_events(
-                feature_data_dict=pm_data_filtered,
+                feature_data_dict=pm_data_ml,
                 raw_data_dict=pm_data_zeros_removed,
                 bench_name=bench_name,
                 variance_threshold=self.fe_config.get("events_variance_tolerance", 0.3),  # Default threshold
                 min_scenarios=3
             )
 
-            pm_data_filtered = data_filter_result['filtered_feature_data']
             pm_data_zeros_removed = data_filter_result['filtered_raw_data']
             high_variance_events = data_filter_result['high_variance_events']
         
@@ -766,19 +770,23 @@ class feature_extraction:
         logging.info("======= END =======")
 
         # Step 3 - Apply Correlation
-        representative_events = self.apply_correlation(pm_data_filtered, bench_name)
+        representative_events = self.apply_correlation(pm_data_ml, bench_name)
         
         # Step 3.5 - Normalize the data for ML
-        data_for_ml = normalize.normalize_data_smart(pm_data_filtered)
+        data_for_ml = normalize.normalize_data_smart(pm_data_ml)
 
         # Step 4 - Apply ML stats Filtering
         data_complete, filt_stats_index, filt_stats_name = self.apply_ml_stats_filtering(data_for_ml, representative_events, bench_name)
 
         # step 5 - Apply PCA
+        pca_method = self.fe_config["pca"].get("pca_type", "timeseries")
         # Apply PCA to the filtered data with features augmented
-        pca_transformed, pca_explained_var, pca_top_features, pca_top_events = self.pca_feats_application(data_complete, selected_feats=filt_stats_index)
-        # Apply Raw Timeseries PCA using the zero-removed data (events filtered to remove zeros)
-        timeseries_results = self.pca_timeseries_application(pm_data_zeros_removed, representative_events, selected_feats=filt_stats_name, feats_data=data_complete)
+        if pca_method == "features":
+            # Apply PCA using the feature-augmented data
+            _, pca_explained_var, _, pca_top_events = self.pca_feats_application(data_complete, selected_feats=filt_stats_name)
+        else:
+            # Use timeseries PCA
+            pca_explained_var, pca_top_events = self.pca_timeseries_application(pm_data_zeros_removed, representative_events, selected_feats=filt_stats_name, feats_data=data_complete)
 
         feat_extract_df_dict = {
             "representative_events": representative_events,
@@ -792,7 +800,7 @@ class feature_extraction:
         }
 
 
-        # Store the feature extraction data in a file
+        #Store the feature extraction data in a file
         feat_extract_path = os.path.join(self.res_dir, f"{bench_name}_{normalization_method}_feature_extract.json")
         conv_data = data_feats.convert_dataframes(feat_extract_df_dict)
 
@@ -802,7 +810,7 @@ class feature_extraction:
         
         # Apply Raw Timeseries PCA using the zero-removed data (events filtered to remove zeros)
 
-        print(f"[FE] 💾 Feature extraction data stored in {feat_extract_path}")
+        # print(f"[FE] 💾 Feature extraction data stored in {feat_extract_path}")
         
 
 #############
