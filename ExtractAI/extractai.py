@@ -35,8 +35,6 @@ class feature_extraction:
         self.plot_path = ""
 
         self.base_field_names = ['ev_number', 'ev_name', 'ev_value']
-        self.extra_csv_field_names = ['ev_number', 'ev_name', 'ev_value', 'ev_mean', 'ev_variance', 'ev_std_dev', 'ev_min', 'ev_max', 'ev_median', 'ev_skewness', 'ev_kurtosis', 'ev_IQR']
-        self.expanded_csv_field_names = ['ev_number', 'ev_name', 'ev_value','ev_min', 'ev_max', "ev_mean", "ev_median", "ev_mode", "ev_variance", "ev_std_dev", "ev_range", "ev_IQR", "ev_mad", "ev_cv", "ev_skewness", "ev_kurtosis", "ev_q1", "ev_q3", "ev_p10", "ev_p90", "ev_geometric_mean", "ev_harmonic_mean"]
         self.field_names = []
 
         self.fe_config = {}
@@ -124,13 +122,6 @@ class feature_extraction:
         - Interference impact (relative difference from solo baseline)
         - Variance in interference impact (fluctuation across interference scenarios)
         - Event connectivity (number of times an event appears in high-correlation pairs)
-        
-        Parameters:
-        - similar_pairs: List of tuples (event1, event2, correlation)
-        - event_data: DataFrame where columns are ev_names and rows contain ev_values for different setups
-        
-        Returns:
-        - DataFrame ranking events by importance based on interference sensitivity
         """
 
         events = event_data.columns.tolist()
@@ -729,7 +720,6 @@ class feature_extraction:
 
         pm_data = []
         pm_data_scaled = []
-        pm_partial_scaled_data = []
     
         # Step 0 - Retrieve the events from the given organized directory
         pm_data, pm_data_scaled = self.collect_org_dir(organized_dir)
