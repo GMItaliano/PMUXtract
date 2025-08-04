@@ -6,51 +6,16 @@ from sklearn.preprocessing import MinMaxScaler
 from collections import defaultdict
 from sklearn.decomposition import PCA
 
-#### PCA application with interference impact focus using raw timeseries data
+#### Preprocessing for PCA on Timeseries Data ####
 
-def pca_timeseries_application(raw_data_dict, representative_events, config, selected_feats=None, feats_data=None, logger=None):
-    """
-    Apply PCA directly to raw timeseries data instead of feature augmentation.
-    
-    This approach:
-    1. Uses raw event counts over time (preserves temporal patterns)
-    2. Focuses on interference impact by computing baseline differences
-    3. Identifies events most affected by interference in the time domain
-    
-    Args:
-        raw_data_dict: Dict with scenario names as keys, DataFrames as values
-                      Each DataFrame has columns as event names, rows as time samples
-        representative_events: List of event names to focus analysis on
-        config: Configuration dictionary with PCA parameters
-        logger: Logger instance
-    
-    Returns:
-        - transformed_data: PCA-transformed timeseries
-        - explained_variance: Explained variance ratio for each component
-        - loading_scores: Feature importance for each PC
-        - interference_impact_events: Events most affected by interference
-    """
-    
-    # Configuration
-    n_components = config.get("pca_n_components", 5)
-    pca_threshold = config.get("pca_threshold", 0.9)
-    events_count = config.get("pca_ev_extract", 8)
-    
-    if logger:
-        logger.info("[PCA-TS] Starting Raw Timeseries PCA Analysis")
-    else:
-        print("[PCA-TS] Starting Raw Timeseries PCA Analysis")
-    
-    # Validate input data
-    if not raw_data_dict:
-        raise ValueError("Empty raw data dictionary provided")
-    
-    if "solo" not in raw_data_dict:
+def pca_timeseries_preprocess(data, representative_events, logger=None):
+
+    if "solo" not in data:
         raise ValueError("No 'solo' baseline scenario found in raw data")
     
     # Get baseline and interference scenarios
-    baseline_df = raw_data_dict["solo"].copy()
-    interference_scenarios = {k: v for k, v in raw_data_dict.items() if k != "solo"}
+    baseline_df = data["solo"].copy()
+    interference_scenarios = {k: v for k, v in data.items() if k != "solo"}
     
     if not interference_scenarios:
         raise ValueError("No interference scenarios found in raw data")
@@ -97,9 +62,8 @@ def pca_timeseries_application(raw_data_dict, representative_events, config, sel
         scenario_truncated = scenario_filtered.iloc[:min_samples]
         
         # Compute relative interference impact for each time point
-        # Using relative change: (interference - baseline) / (baseline + epsilon)
         epsilon = 1e-8
-        impact_timeseries = (scenario_truncated - baseline_truncated) / (baseline_truncated.abs() + epsilon)
+        impact_timeseries = (scenario_truncated - baseline_truncated) / (baseline_truncated + epsilon)
         
         # Store impact data
         interference_impacts.append(impact_timeseries)
@@ -118,18 +82,36 @@ def pca_timeseries_application(raw_data_dict, representative_events, config, sel
     for col in combined_impact_df.columns[:5]:  # Show first 5 events
         impact_stats = combined_impact_df[col]
         print(f"  {col}: mean={impact_stats.mean():.3f}, std={impact_stats.std():.3f}, range=[{impact_stats.min():.3f}, {impact_stats.max():.3f}]")
+
+    return combined_impact_df, scenario_labels, available_events
+
+###########################################
+
+#### PCA application with interference impact focus using raw timeseries data
+
+def pca_timeseries_application(raw_data_dict, representative_events, config, selected_feats=None, feats_data=None, logger=None):
+    """
+    Apply PCA directly to raw timeseries data instead of feature augmentation.
     
-    # Remove zero-variance features
-    feature_variances = combined_impact_df.var()
-    low_variance_events = feature_variances[feature_variances < 1e-8].index.tolist()
+    This approach:
+    1. Uses raw event counts over time (preserves temporal patterns)
+    2. Focuses on interference impact by computing baseline differences
+    3. Identifies events most affected by interference in the time domain
+    4. 
+    """
     
-    if low_variance_events:
-        print(f"[PCA-TS] Removing {len(low_variance_events)} zero-variance events: {low_variance_events}")
-        combined_impact_df = combined_impact_df.drop(columns=low_variance_events)
-        available_events = [ev for ev in available_events if ev not in low_variance_events]
+    # Configuration
+    n_components = config.get("pca_n_components", 5)
+    pca_threshold = config.get("pca_threshold", 0.9)
+    events_count = config.get("pca_ev_extract", 8)
+    workload_impact_flag = config.get("workload_impact", False)
     
-    if combined_impact_df.shape[1] == 0:
-        raise ValueError("No events with variance remaining after filtering")
+    if logger:
+        logger.info("[PCA-TS] Starting Raw Timeseries PCA Analysis")
+    else:
+        print("[PCA-TS] Starting Raw Timeseries PCA Analysis")
+
+    combined_impact_df, scenario_labels, available_events = pca_timeseries_preprocess(raw_data_dict, representative_events, logger=logger)
     
     # Adjust n_components if necessary
     max_components = min(combined_impact_df.shape[0], combined_impact_df.shape[1])
@@ -159,35 +141,56 @@ def pca_timeseries_application(raw_data_dict, representative_events, config, sel
         index=available_events, 
         columns=component_names
     )
-    
-    # Find events with highest absolute loading scores
-    loading_importance = loading_scores.iloc[:, :n_components_retain].abs().sum(axis=1).sort_values(ascending=False)
-    top_interference_events = loading_importance.head(events_count)
-    
-    print(f"[PCA-TS] Top {events_count} events by interference impact:")
-    for event, importance in top_interference_events.items():
-        variance_explained = loading_importance[event]
-        print(f"  {event}: importance={importance:.3f}")
-    
-    # Create result summary
-    result_df = pd.DataFrame(transformed_data[:, :n_components_retain], 
-                           columns=component_names[:n_components_retain])
-    result_df['scenario'] = scenario_labels
-    
-    # Aggregate by scenario to see which scenarios show most interference
-    scenario_impact = result_df.groupby('scenario').agg({
-        col: ['mean', 'std'] for col in component_names[:n_components_retain]
-    }).round(3)
-    
-    print(f"[PCA-TS] Scenario interference impact summary:")
-    print(scenario_impact)
-    
-    if logger:
-        logger.info(f"=== PCA Timeseries Analysis Results ===")
-        logger.info(f"Components retained: {n_components_retain}")
-        logger.info(f"Explained variance: {explained_variance[:n_components_retain]}")
-        logger.info(f"Top interference events: {list(top_interference_events.index)}")
-        logger.info(f"======= END =======")
+
+    if workload_impact_flag:
+        # If workload impact analysis is enabled, compute interference impact
+        logger.info("[PCA-TS] Analyzing workload impact on interference events")
+
+        # CREATE DF_PCA_RESULT WITH SAME STRUCTURE AS PCA_FEATS_APPLICATION
+        # Step 1: Create the base DataFrame with PCA components (only retained components)
+        df_pca_result = pd.DataFrame(transformed_data[:, :n_components_retain], 
+                                    columns=component_names[:n_components_retain])
+        
+        # Step 2: Add scenario information using scenario_labels
+        df_pca_result["scenario"] = scenario_labels
+        
+        # Step 3: Create event names by cycling through available_events (columns from combined_impact_df)
+        n_samples = len(df_pca_result)
+        n_events = len(available_events)
+        event_names = [available_events[i % n_events] for i in range(n_samples)]
+        df_pca_result["ev_name"] = event_names
+        
+        print(f"[PCA-TS] Created df_pca_result for workload impact analysis:")
+        print(f"[PCA-TS] Shape: {df_pca_result.shape}")
+        print(f"[PCA-TS] Columns: {list(df_pca_result.columns)}")
+        print(f"[PCA-TS] Structure: {component_names[:n_components_retain]} + ['scenario', 'ev_name']")
+
+        top_interference_events = pca_workload_impact_events(
+            df_pca_result,  # Now includes scenario and ev_name columns like pca_feats_application
+            feats_data,
+            top_feats=selected_feats,
+            events_count=events_count,
+            filt_columns=component_names[:n_components_retain],  # Use retained components
+            pca_explained_var=explained_variance[:n_components_retain],
+            logger=logger
+        )  
+
+    else:
+        logger.info("[PCA-TS] Analyzing top interference events based on loading scores")
+        pca_data = {
+            'transformed_data': transformed_data,
+            'explained_variance': explained_variance,
+            'loading_scores': loading_scores,
+            'component_names': component_names,
+            'scenario_labels': scenario_labels
+        } 
+
+        top_interference_events = pca_base_events_extraction(
+            pca_data, 
+            loading_scores, 
+            events_count=events_count,  
+            logger=logger
+        )
     
     return {
         'transformed_data': transformed_data[:, :n_components_retain],
@@ -195,9 +198,8 @@ def pca_timeseries_application(raw_data_dict, representative_events, config, sel
         'loading_scores': loading_scores.iloc[:, :n_components_retain],
         'top_interference_events': top_interference_events,
         'component_names': component_names[:n_components_retain],
-        'scenario_impact_summary': scenario_impact,
         'pca_model': pca
-    }
+    } , top_interference_events
 
 ### PCA Application with Interference Impact Focus using Augmented Features ###
 
@@ -255,7 +257,13 @@ def pca_feats_application(data, selected_feats, config, logger=None):
     print(f"[FE] ✅ PCA Result (first {events_count} rows):")
     print(df_pca_result_filt[:events_count])
 
-    top_events = pca_related_events(df_pca_result_filt, data, top_feats=filtered_stats, events_count=events_count, filt_columns=column_names[:pcs_count], logger=logger) # Find the best events after applying PCA
+    top_events = pca_workload_impact_events(df_pca_result_filt, 
+                                            data, 
+                                            top_feats=filtered_stats, 
+                                            events_count=events_count, 
+                                            filt_columns=column_names[:pcs_count], 
+                                            pca_explained_var=explained_var[:pcs_count], 
+                                            logger=logger) # Find the best events after applying PCA
 
     top_events_ordered = df_pca_result_filt.sort_values(by=["ev_name", "contribution"], ascending=[True, False])
     cols_to_display = ["ev_name"] + column_names[:pcs_count] + ["contribution"]
@@ -288,8 +296,47 @@ def pca_feats_application(data, selected_feats, config, logger=None):
 ### PCA Related Events Extraction ###
 #####################################
 
-def pca_related_events(df_pca_results, data, top_feats=None, events_count=2, filt_columns=None, logger=None):
+def pca_base_events_extraction(pca_data, loading_scores, events_count=2, logger=None):
 
+    n_components_retain = pca_data['transformed_data'].shape[1]
+    transformed_data = pca_data['transformed_data']
+    component_names = pca_data['component_names']
+    scenario_labels = pca_data['scenario_labels']
+
+
+    # Find events with highest absolute loading scores
+    loading_importance = loading_scores.iloc[:, :n_components_retain].abs().sum(axis=1).sort_values(ascending=False)
+    top_interference_events = loading_importance.head(events_count)
+    
+    logger.info(f"[PCA-TS] Top {events_count} events by interference impact:")
+    for event, importance in top_interference_events.items():
+        variance_explained = loading_importance[event]
+        logger.info(f"  {event}: importance={importance:.3f}")
+    
+    # Create result summary
+    result_df = pd.DataFrame(transformed_data[:, :n_components_retain], 
+                             columns=component_names[:n_components_retain])
+    result_df['scenario'] = scenario_labels
+    
+    # Aggregate by scenario to see which scenarios show most interference
+    scenario_impact = result_df.groupby('scenario').agg({
+        col: ['mean', 'std'] for col in component_names[:n_components_retain]
+    }).round(3)
+
+    logger.info(f"[PCA-TS] Scenario interference impact summary:")
+    logger.info(f"{scenario_impact}")
+
+    if logger:
+        logger.info(f"=== PCA Timeseries Analysis Results ===")
+        logger.info(f"Components retained: {n_components_retain}")
+        logger.info(f"Explained variance: {pca_data['explained_variance'][:n_components_retain]}")
+        logger.info(f"Top interference events: {list(top_interference_events.index)}")
+        logger.info(f"======= END =======")
+
+    return top_interference_events, result_df
+
+
+def pca_workload_impact_events(df_pca_results, data, top_feats=None, events_count=2, filt_columns=None, pca_explained_var=None, logger=None):
     # Compute contribution as Euclidean norm of principal components
     sorting_value = 0
     for col in filt_columns:
@@ -320,11 +367,10 @@ def pca_related_events(df_pca_results, data, top_feats=None, events_count=2, fil
         # Basic metrics
         avg_contribution = event_contributions.mean()
 
-        dict_results, avg_result_value, sum_result_value, dev_interf_value = calculate_event_averages_vs_solo(data, event_name, top_feats)
+        dict_results, sum_result_value, dev_interf_value = calculate_workload_impact(data, event_name, value_columns=top_feats, pca_explained_var=pca_explained_var)
 
         workload_impact = (
             (avg_contribution +                  # Base interference strength
-            avg_result_value +                   # Interference sensitivity
             sum_result_value) *                   # Total interference
             dev_interf_value                 # Deviation in interference
         )
@@ -333,8 +379,8 @@ def pca_related_events(df_pca_results, data, top_feats=None, events_count=2, fil
             "ev_name": event_name,
             "workload_impact": workload_impact,
             "avg_contribution": avg_contribution,
-            "avg_interf_analysis_result": avg_result_value,
             "sum_interf_analysis_result": sum_result_value,
+            "dev_interf_analysis_result": dev_interf_value,
             "frequency": len(event_data)  # How often event appears across scenarios
         })
     
@@ -357,14 +403,14 @@ def pca_related_events(df_pca_results, data, top_feats=None, events_count=2, fil
     for _, row in top_workload_events.iterrows():
         logger.info(f"🎯 {row['ev_name']}: impact={row['workload_impact']:.3f}, "
                     f"avg_contribution={row['avg_contribution']:.3f}, "
-                    f"interf_analysis_result={row['avg_interf_analysis_result']:.3f}, "
                     f"sum_interf_analysis_result={row['sum_interf_analysis_result']:.3f}, "
+                    f"dev_interf_analysis_result={row['dev_interf_analysis_result']:.3f}, "
                     f"freq={row['frequency']}")
     logger.info("======= END =======")
 
     return top_workload_events
 
-def _original_pca_related_events(self, df_pca_results, events_count, filt_columns):
+def _original_pca_extracted_events(self, df_pca_results, events_count, filt_columns):
     """Fallback to original method if interference analysis fails"""
     sorting_value = 0
     for col in filt_columns:
@@ -394,8 +440,8 @@ def _original_pca_related_events(self, df_pca_results, events_count, filt_column
     
     return overall_summary.head(events_count)
 
-def _pca_related_events_old(df_pca_results, events_count=2, filt_columns=None, logger=None):
-        
+def _pca_extracted_events_old(df_pca_results, events_count=2, filt_columns=None, logger=None):
+
         sorting_value = 0
         for col in filt_columns: # Compute the sorting value
             logger.info(f"[FE] PCA Column: {col}")
@@ -444,7 +490,7 @@ def _pca_related_events_old(df_pca_results, events_count=2, filt_columns=None, l
 
 ##### Extra utility functions for PCA analysis #####
 
-def calculate_event_averages_vs_solo(data, event_name, value_columns=None):
+def calculate_workload_impact(data, event_name, value_columns=None, pca_explained_var=None):
     """
     Calculate average values across interference scenarios for a specific event,
     relative to solo baseline.
@@ -453,7 +499,11 @@ def calculate_event_averages_vs_solo(data, event_name, value_columns=None):
     # Default columns if none specified
     if value_columns is None:
         value_columns = ["ev_value", "ev_mean"]
-    
+    else:
+        # check how many PCA features there were used
+        if pca_explained_var is not None:
+            size = min(len(value_columns), len(pca_explained_var))
+            value_columns = value_columns[:size] # Limit to available PCA features
     # Filter data for this specific event
     event_data = data[data["ev_name"] == event_name]
     
@@ -468,28 +518,55 @@ def calculate_event_averages_vs_solo(data, event_name, value_columns=None):
     avg_interf_value = 0
     sum_interf_value = 0
     dev_interf_value = 0
+    index = 0
 
     for column in value_columns:
-        
         # Calculate average across interference scenarios
         if interference_data.empty:
             rel_avg_interference = 0
             rel_sum_interference = 0
+            rel_dev_interference = 0
         else:
             rel_avg_interference = interference_data[column].mean()
-            rel_sum_interference = interference_data[column].sum()
-            rel_dev_interference = interference_data[column].std()
+            rel_sum_interference = interference_data[column].sum() * pca_explained_var[index]
+            rel_dev_interference = interference_data[column].std() * pca_explained_var[index]
+            rel_dev_interference = min(rel_dev_interference, 1)  # Cap at 1 for relative deviation
 
         results[column] = {
-            'relative_avg_interference': rel_avg_interference,
+            #'relative_avg_interference': rel_avg_interference,
             'relative_sum_interference': rel_sum_interference,
             'relative_dev_interference': rel_dev_interference
         }
-        avg_interf_value += rel_avg_interference
+        #avg_interf_value += rel_avg_interference
         sum_interf_value += rel_sum_interference
-        
-        if rel_dev_interference >= 1:
-            rel_dev_interference = 1
         dev_interf_value += rel_dev_interference
+        index += 1
 
-    return results, avg_interf_value, sum_interf_value, dev_interf_value
+    return results, sum_interf_value, dev_interf_value
+
+
+#########################
+### Main PCA Function ###
+#########################
+
+def pca_main(data, config, features_data, method="timeseries", logger=None):
+
+    # Step 1: validate/Prepare data
+
+
+    # Step 2: Select PCA method based on configuration
+    if method == "timeseries":
+        if logger:
+            logger.info("[PCA] Using Timeseries PCA Application")
+        return pca_timeseries_application(data, config["representative_events"], config, 
+                                          selected_feats=config.get("selected_feats"), 
+                                          feats_data=features_data, 
+                                          workload_impact_flag=config.get("workload_impact_flag"), 
+                                          logger=logger)
+    elif method == "features":
+        if logger:
+            logger.info("[PCA] Using Features PCA Application")
+        return pca_feats_application(data, config.get("selected_feats", []), config, logger=logger)
+    else:
+        raise ValueError(f"Unsupported PCA method: {method}. Supported methods are 'timeseries' and 'features'.")
+
