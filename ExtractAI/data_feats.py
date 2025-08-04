@@ -31,7 +31,9 @@ def extract_features(event_data):
         "ev_IQR": np.percentile(event_data, 75) - np.percentile(event_data, 25) # Interquartile range
     }
 
-    return features
+    features_names = list(features.keys())
+
+    return features, features_names
 
 
 def extract_features_expanded(event_data):
@@ -114,7 +116,9 @@ def extract_features_expanded(event_data):
         "ev_harmonic_mean": ev_harmonic_mean
     }
 
-    return features
+    features_names = list(features.keys())
+
+    return features, features_names
 
 def convert_dataframes(obj):
     if isinstance(obj, dict):
