@@ -611,8 +611,11 @@ class feature_extraction:
             scenario: df[scaled_common_evs] for scenario, df in pm_data.items()
         }
 
-        return pm_data_common, pm_data_scaled_common
-    
+        pm_data_common_sorted = dict(sorted(pm_data_common.items(), key=lambda x: x[0]))
+        pm_data_scaled_common_sorted = dict(sorted(pm_data_scaled_common.items(), key=lambda x: x[0]))
+
+        return pm_data_common_sorted, pm_data_scaled_common_sorted
+
     def process_feats(self, pm_events, pm_evs_scaled, bench):
         """
         Processes pre-grouped PM and BM summary files by bench/vm/wl/interf_type.
@@ -659,13 +662,13 @@ class feature_extraction:
                         }
 
                         if use_expanded_feats:
-                            self.field_names = self.expanded_csv_field_names
-                            feats = data_feats.extract_features_expanded(setup[ev_name])
-                            scaled_feats = data_feats.extract_features_expanded(scaled_setup[ev_name])
+                            feats, features_names = data_feats.extract_features_expanded(setup[ev_name])
+                            scaled_feats, _ = data_feats.extract_features_expanded(scaled_setup[ev_name])
+                            self.field_names = self.base_field_names + features_names
                         else:
-                            self.field_names = self.extra_csv_field_names
-                            feats = data_feats.extract_features(setup[ev_name])
-                            scaled_feats = data_feats.extract_features(scaled_setup[ev_name])
+                            feats, features_names = data_feats.extract_features(setup[ev_name])
+                            scaled_feats, _ = data_feats.extract_features(scaled_setup[ev_name])
+                            self.field_names = self.base_field_names + features_names
 
                         ev_results = ev_results | feats
                         scaled_ev_results = scaled_ev_results | scaled_feats
