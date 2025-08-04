@@ -8,19 +8,20 @@ Paths: {
 ExtractAI:
     "clean_files": True                 # Clean files after extraction
     "use_expanded_feats": False         # Use expanded features
-    "normalization_method": "partial"
+    "normalization_method": "None"
     "extract_high_variance_events": True        # Enable high-variance event extraction
-    "events_variance_tolerance": 0.2          # Threshold for feature variance (0.0-1.0)
-    "corr_threshold": 0.8            # Correlation threshold
-    "corr_method" : "spearman"
+    "events_variance_tolerance": 0.25          # Threshold for feature variance (0.0-1.0)
+    "corr_threshold": 0.9            # Correlation threshold
+    "corr_method" : "kendall"
     "machine_learning":                 # SFS and MI setup
-        "use_mi": False                 # Enable MI
-        "use_sfs": True                 # Enable SFS
-        "mi_feats": 8                   # How many features to reduce to in MI
-        "sfs_feats": 4                   # How many features to reduce to in SFS
+        "use_mi": False                     # Enable MI
+        "use_sfs": True                     # Enable SFS
+        "mi_feats": 8                       # How many features to reduce to in MI
+        "sfs_feats": 4                      # How many features to reduce to in SFS
 
     "pca": 
-        "use_pca": True                   # Enable PCA
+        "pca_type": "timeseries"                   # Enable PCA
+        "workload_impact": True          # Enable workload impact analysis
         "pca_feats": 8                    # How many features to use in PCA
         "pca_threshold": 0.99             # PCA threshold
         "pca_ev_extract": 6               # How many events to extract in PCA
