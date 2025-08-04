@@ -18,11 +18,22 @@ def extract_features(event_data):
     """
     event_data = np.array(event_data)  # Ensure it's a NumPy array
 
+    var_bias=1e-6 
+    std_bias=1e-6
+
+    var_val = np.var(event_data) + var_bias
+    std_val = np.std(event_data) + std_bias
+
+    log_ev_var = np.log(var_val)
+    log_ev_std = np.log(std_val)
+
     # Basic statistics
     features = {
         "ev_mean": np.mean(event_data),
-        "ev_variance": np.var(event_data),
-        "ev_std_dev": np.std(event_data),
+        "ev_variance": var_val,  # Adding bias to avoid division by zero
+        "ev_std_dev": std_val,  # Adding bias to avoid division by zero
+        #"ev_log_var": log_ev_var,
+        #"ev_log_std": log_ev_std,
         "ev_min": np.min(event_data),
         "ev_max": np.max(event_data),
         "ev_median": np.median(event_data),
