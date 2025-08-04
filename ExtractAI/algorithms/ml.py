@@ -1,8 +1,13 @@
 from sklearn.feature_selection import mutual_info_regression, SequentialFeatureSelector
-from sklearn.tree import DecisionTreeRegressor
-from sklearn import linear_model
 import numpy as np
 import pandas as pd 
+from ExtractAI.helper import normalize 
+from sklearn import preprocessing
+
+from sklearn.linear_model import Lasso, Ridge, ElasticNet
+from sklearn.ensemble import RandomForestRegressor, HistGradientBoostingRegressor
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.svm import SVR
 
 def sfs_application(data, target, n_features_to_select=2):      # apply the sequential forward selection to the data
     # Validate input data
@@ -17,7 +22,12 @@ def sfs_application(data, target, n_features_to_select=2):      # apply the sequ
         print(f"[FE] Error: SFS received zero-variance features: {zero_var_names}")
         raise ValueError(f"Cannot perform SFS with zero-variance features: {zero_var_names}")
     
-    estimator = DecisionTreeRegressor(random_state=42)  # Added random state for reproducibility
+    estimator = HistGradientBoostingRegressor(
+                                            max_depth=5,        # Moderate depth to avoid overfitting small dataset
+                                            max_iter=300,       # Enough boosting iterations for convergence
+                                            learning_rate=0.05, # Conservative learning rate for stability
+                                            l2_regularization=0.1, # Helps small dataset stability
+                                            random_state=42)  # Added random state for reproducibility
     sfs = SequentialFeatureSelector(estimator, 
                                     n_features_to_select=n_features_to_select,
                                     direction='forward',
@@ -100,8 +110,9 @@ def apply_ml_relevant_features(data, config, baseline_metric="ev_value", base_fe
             This approach learns: "Which statistical patterns best predict ev_value changes?"
         """
 
-        use_mi = config.get("use_mi", True)
+        use_mi = config.get("use_mi", False)
         use_sfs = config.get("use_sfs", True)
+        #use_variance_aware_target = config.get("variance_aware_target", True)
         
         # Validation
         if data.empty:
@@ -135,6 +146,7 @@ def apply_ml_relevant_features(data, config, baseline_metric="ev_value", base_fe
         # Enhanced target variable creation
         interference_impacts = []
         valid_rows = []
+        variance_impacts = [] 
         
         for idx, row in df_interference.iterrows():
             ev_name = row["ev_name"]
@@ -147,8 +159,7 @@ def apply_ml_relevant_features(data, config, baseline_metric="ev_value", base_fe
             if pd.isna(current_val) or pd.isna(baseline_val) or baseline_val == 0:
                 continue
             
-            # Use relative change instead of absolute difference for better normalization
-            relative_impact = (current_val - baseline_val) / abs(baseline_val)
+            relative_impact = current_val / baseline_val
             interference_impacts.append(relative_impact)
             valid_rows.append(idx)
         
@@ -161,7 +172,7 @@ def apply_ml_relevant_features(data, config, baseline_metric="ev_value", base_fe
         
         print(f"[FE] Created {len(target)} valid interference impact measurements")
         print(f"[FE] Target statistics: mean={target.mean():.3f}, std={target.std():.3f}, range=[{target.min():.3f}, {target.max():.3f}]")
-        
+       
         # Prepare features matrix (remove metadata columns)
         metadata_cols = ["scenario", "ev_name", "ev_number"]
         feature_cols = [col for col in df_interference_valid.columns if col not in metadata_cols]
