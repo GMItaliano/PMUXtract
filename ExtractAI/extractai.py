@@ -313,11 +313,12 @@ class feature_extraction:
         config = {
             "pca_n_components": self.fe_config["pca"]["pca_feats"],
             "pca_threshold": self.fe_config["pca"]["pca_threshold"], 
-            "pca_ev_extract": self.fe_config["pca"]["pca_ev_extract"]
+            "pca_ev_extract": self.fe_config["pca"]["pca_ev_extract"],
+            #"workload_impact": self.fe_config["pca"]["workload_impact"] if "workload_impact" in self.fe_config["pca"] else False
         }
         
         try:
-            results = pca.pca_timeseries_application(
+            results, top_evs = pca.pca_timeseries_application(
                 raw_data_dict=raw_data_dict,
                 representative_events=representative_events,
                 config=config,
@@ -327,9 +328,11 @@ class feature_extraction:
             )
             
             print(f"[FE] ✅ Raw Timeseries PCA completed successfully")
-            print(f"[FE] Top interference events: {list(results['top_interference_events'].index[:5])}")
+            print(f"[FE] Top interference events: {top_evs}")
+
+            explained_var = results['explained_variance']
             
-            return results
+            return explained_var, top_evs
             
         except Exception as e:
             print(f"[FE] ❌ Error in timeseries PCA: {e}")
