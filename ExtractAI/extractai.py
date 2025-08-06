@@ -803,7 +803,11 @@ class feature_extraction:
         #Store the feature extraction data in a file
         feat_extract_path = os.path.join(self.res_dir, f"{bench_name}_{normalization_method}_feature_extract.json")
         conv_data = data_feats.convert_dataframes(feat_extract_df_dict)
-
+        series, df = conv_data['feats-pca_top_events']
+        conv_data['feats-pca_top_events'] = {
+                'series': series.to_dict(),         # Converts Series to a JSON-serializable dict
+                #'dataframe': df.to_dict()  
+        }
         with (open(feat_extract_path, "w", encoding="utf-8")) as f:
             json.dump(conv_data, f, indent=2)
 
