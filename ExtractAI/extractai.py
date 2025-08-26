@@ -770,10 +770,10 @@ class feature_extraction:
         logging.info("======= END =======")
 
         # Step 3 - Apply Correlation
-        representative_events = self.apply_correlation(pm_data_ml, bench_name)
+        representative_events = self.apply_correlation(data_for_ml, bench_name)
         
         # Step 3.5 - Normalize the data for ML
-        data_for_ml = normalize.normalize_data_smart(pm_data_ml)
+        data_for_ml = normalize.normalize_data_smart(data_for_ml)
 
         # Step 4 - Apply ML stats Filtering
         data_complete, filt_stats_index, filt_stats_name = self.apply_ml_stats_filtering(data_for_ml, representative_events, bench_name)
