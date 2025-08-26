@@ -390,14 +390,27 @@ def pca_workload_impact_events(df_pca_results, data, top_feats=None, events_coun
         print("[FE] Warning: No workload impact data calculated")
         return pd.DataFrame()
     
+    # Normalize workload impact for better interpretability
+    max_impact = impact_df["workload_impact"].max()
+    if max_impact > 0:
+        impact_df["workload_impact"] /= max_impact
+    else:
+        impact_df["workload_impact"] = 0
+
+    x = impact_df["workload_impact"].to_numpy(dtype=float)
+    x = x - np.max(x)               # for numerical stability
+    soft = np.exp(x)
+    soft = soft / soft.sum()
+    impact_df["workload_impact_soft"] = soft
+
     # Enhanced sorting: prioritize workload impact
     top_workload_events = impact_df.sort_values(
-        by="workload_impact", 
+        by="workload_impact_soft",
         ascending=False
     ).head(events_count)
     
     print(f"[FE] ✅ PCA Top {events_count} Workload-Impact Events:")
-    print(top_workload_events[["ev_name", "workload_impact"]])
+    print(top_workload_events[["ev_name", "workload_impact_soft"]])
 
     logger.info(f"=== Top {events_count} Workload-Impact Events ===")
     for _, row in top_workload_events.iterrows():
