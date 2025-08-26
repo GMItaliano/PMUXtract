@@ -314,7 +314,7 @@ class feature_extraction:
             "pca_n_components": self.fe_config["pca"]["pca_feats"],
             "pca_threshold": self.fe_config["pca"]["pca_threshold"], 
             "pca_ev_extract": self.fe_config["pca"]["pca_ev_extract"],
-            #"workload_impact": self.fe_config["pca"]["workload_impact"] if "workload_impact" in self.fe_config["pca"] else False
+            "workload_impact": self.fe_config["pca"]["workload_impact"] if "workload_impact" in self.fe_config["pca"] else False
         }
         
         try:
@@ -756,7 +756,7 @@ class feature_extraction:
 
             pm_data_zeros_removed = data_filter_result['filtered_raw_data']
             high_variance_events = data_filter_result['high_variance_events']
-        
+            data_for_ml = data_filter_result['filtered_feature_data']
             # Report cumulative filtering results
             final_event_count = len(high_variance_events)
             total_removed = initial_event_count - final_event_count
