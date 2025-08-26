@@ -186,7 +186,7 @@ def apply_ml_relevant_features(data, config, baseline_metric="ev_value", base_fe
         
         # Critical Fix: Remove zero-variance and near-zero-variance features
         feature_variances = features_df.var()
-        low_variance_features = feature_variances[feature_variances < 1e-8].index.tolist()
+        low_variance_features = feature_variances[feature_variances < 0.001].index.tolist()
         
         if low_variance_features:
             print(f"[FE] Warning: Removing {len(low_variance_features)} zero/low-variance features: {low_variance_features}")
