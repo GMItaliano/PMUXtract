@@ -177,7 +177,7 @@ class feature_extraction:
 
         return importance
 
-    def select_representative_events(self, similar_pairs, importance_df, scaled=None, min_component_size = 2, max_isolated_size = 5, group_keep_ratio=0.4):
+    def select_representative_events(self, similar_pairs, importance_df, scaled=None, min_component_size = 2, max_isolated_size = 5, group_keep_ratio=0.0):
         """
         Build a graph where each node is an event, and edges exist between events with correlation > threshold.
         Then, for each connected component, select the event with the highest importance (lowest composite score).
