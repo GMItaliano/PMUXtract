@@ -785,6 +785,9 @@ class feature_extraction:
             # Apply PCA using the feature-augmented data
             _, pca_explained_var, _, pca_top_events = self.pca_feats_application(data_complete, selected_feats=filt_stats_name)
         else:
+            # Guarantee that both datasets have the same events
+            ml_evs = data_complete["ev_name"].unique().tolist()
+            representative_events = [ev for ev in representative_events if ev in ml_evs]
             # Use timeseries PCA
             pca_explained_var, pca_top_events = self.pca_timeseries_application(pm_data_zeros_removed, representative_events, selected_feats=filt_stats_name, feats_data=data_complete)
 
