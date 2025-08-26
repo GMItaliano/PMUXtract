@@ -132,13 +132,36 @@ def extract_features_expanded(event_data):
     return features, features_names
 
 def convert_dataframes(obj):
+    import math
+    import numpy as np
+    import pandas as pd
+    from datetime import datetime
+    import json
+
     if isinstance(obj, dict):
-        return {k: convert_dataframes(v) for k, v in obj.items()}
+        return {str(k): convert_dataframes(v) for k, v in obj.items()}
     elif isinstance(obj, list):
         return [convert_dataframes(item) for item in obj]
     elif isinstance(obj, pd.DataFrame):
-        return obj.to_dict(orient="records")
-    elif isinstance(obj, np.ndarray):
-        return obj.tolist()
+        # to_json ensures pure-Python types on the way back
+        return json.loads(obj.to_json(orient="records"))
+    elif isinstance(obj, pd.Series):
+        return json.loads(obj.to_json())
+    elif isinstance(obj, (np.ndarray,)):
+        return [convert_dataframes(x) for x in obj.tolist()]
+    elif isinstance(obj, (np.integer,)):
+        return int(obj)
+    elif isinstance(obj, (np.floating,)):
+        v = float(obj)
+        return None if math.isnan(v) else v
+    elif isinstance(obj, (np.bool_,)):
+        return bool(obj)
+    elif isinstance(obj, (np.datetime64, pd.Timestamp)):
+        return pd.to_datetime(obj).isoformat()
+    elif obj is pd.NaT:
+        return None
     else:
+        # also normalize Python NaN to None
+        if isinstance(obj, float) and math.isnan(obj):
+            return None
         return obj
