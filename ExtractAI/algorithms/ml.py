@@ -22,12 +22,15 @@ def sfs_application(data, target, n_features_to_select=2):      # apply the sequ
         print(f"[FE] Error: SFS received zero-variance features: {zero_var_names}")
         raise ValueError(f"Cannot perform SFS with zero-variance features: {zero_var_names}")
     
-    estimator = HistGradientBoostingRegressor(
-                                            max_depth=5,        # Moderate depth to avoid overfitting small dataset
-                                            max_iter=300,       # Enough boosting iterations for convergence
-                                            learning_rate=0.05, # Conservative learning rate for stability
-                                            l2_regularization=0.1, # Helps small dataset stability
-                                            random_state=42)  # Added random state for reproducibility
+    # estimator = HistGradientBoostingRegressor(
+    #                                         max_depth=5,        # Moderate depth to avoid overfitting small dataset
+    #                                         max_iter=300,       # Enough boosting iterations for convergence
+    #                                         learning_rate=0.05, # Conservative learning rate for stability
+    #                                         l2_regularization=0.1, # Helps small dataset stability
+    #                                         random_state=42)  # Added random state for reproducibility
+
+    estimator = DecisionTreeRegressor(max_depth=5, random_state=42)
+
     sfs = SequentialFeatureSelector(estimator, 
                                     n_features_to_select=n_features_to_select,
                                     direction='forward',
@@ -157,6 +160,7 @@ def apply_ml_relevant_features(data, config, baseline_metric="ev_value", base_fe
             current_val = row[baseline_metric]
             
             if pd.isna(current_val) or pd.isna(baseline_val) or baseline_val == 0:
+                print(f"[FE] Warning: Invalid interference measurement for event {ev_name}")
                 continue
             
             relative_impact = current_val / baseline_val

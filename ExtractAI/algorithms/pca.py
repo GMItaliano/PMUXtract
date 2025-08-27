@@ -347,7 +347,7 @@ def pca_workload_impact_events(df_pca_results, data, top_feats=None, events_coun
     
     # Since PCA was applied to interference impact data (relative to baseline),
     # all data here represents interference effects, not baseline values
-    print(f"[FE] Analyzing interference impact for {len(df_pca_results['ev_name'].unique())} events")
+    print(f"[FE] Analyzing interference impact for {len(df_pca_results['ev_name'].unique())} of expected {events_count} events")
     
     # Calculate workload impact metrics for each event
     workload_impacts = []
@@ -370,9 +370,10 @@ def pca_workload_impact_events(df_pca_results, data, top_feats=None, events_coun
         dict_results, sum_result_value, dev_interf_value = calculate_workload_impact(data, event_name, value_columns=top_feats, pca_explained_var=pca_explained_var)
 
         workload_impact = (
-            (avg_contribution +                  # Base interference strength
-            sum_result_value) *                   # Total interference
-            dev_interf_value                 # Deviation in interference
+            ((avg_contribution +                    # Base interference strength
+            sum_result_value) *                     # Total interference
+            dev_interf_value) /                     # Deviation in interference
+            len(event_data)                         # Normalize by occurrences
         )
         
         workload_impacts.append({
@@ -409,10 +410,10 @@ def pca_workload_impact_events(df_pca_results, data, top_feats=None, events_coun
         ascending=False
     ).head(events_count)
     
-    print(f"[FE] ✅ PCA Top {events_count} Workload-Impact Events:")
+    print(f"[FE] ✅ PCA Top {len(df_pca_results['ev_name'].unique())} Workload-Impact Events:")
     print(top_workload_events[["ev_name", "workload_impact_soft"]])
 
-    logger.info(f"=== Top {events_count} Workload-Impact Events ===")
+    logger.info(f"=== Top {len(df_pca_results['ev_name'].unique())} Workload-Impact Events ===")
     for _, row in top_workload_events.iterrows():
         logger.info(f"🎯 {row['ev_name']}: impact={row['workload_impact']:.3f}, "
                     f"avg_contribution={row['avg_contribution']:.3f}, "
