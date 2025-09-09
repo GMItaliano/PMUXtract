@@ -3,3 +3,4 @@ ExtractAI/__pycache__
 ExtractAI/helper/__pycache__
 arch/arm/__pycache__
 Storage/*
+results/*
