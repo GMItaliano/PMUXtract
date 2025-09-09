@@ -165,6 +165,9 @@ def pca_timeseries_application(raw_data_dict, representative_events, config, sel
         print(f"[PCA-TS] Columns: {list(df_pca_result.columns)}")
         print(f"[PCA-TS] Structure: {component_names[:n_components_retain]} + ['scenario', 'ev_name']")
 
+        # Guarantee feats_data and df_pca_result have compatible event names
+        
+
         top_interference_events = pca_workload_impact_events(
             df_pca_result,  # Now includes scenario and ev_name columns like pca_feats_application
             feats_data,
@@ -370,10 +373,10 @@ def pca_workload_impact_events(df_pca_results, data, top_feats=None, events_coun
         dict_results, sum_result_value, dev_interf_value = calculate_workload_impact(data, event_name, value_columns=top_feats, pca_explained_var=pca_explained_var)
 
         workload_impact = (
-            ((avg_contribution +                    # Base interference strength
+            ((avg_contribution / len(event_data) +                    # Base interference strength
             sum_result_value) *                     # Total interference
-            dev_interf_value) /                     # Deviation in interference
-            len(event_data)                         # Normalize by occurrences
+            dev_interf_value) #/                     # Deviation in interference
+            # len(event_data)                         # Normalize by occurrences
         )
         
         workload_impacts.append({
