@@ -41,25 +41,15 @@ class feature_extraction:
 
     def init_feat_extraction(self, paths, config):
         self.fe_config = config
-        
-        if paths["framework"]:
-            self.main_dir = os.path.join(paths["root_dir"], "ExtractAI")
-        else:
-            self.main_dir = paths["root_dir"]
+        self.main_dir = paths["root_dir"]
+        self.wrk_dir = paths["wrk_dir"]
 
         if os.path.exists(paths["res_dir"]):
             self.res_dir = paths["res_dir"]
         else:
             self.res_dir = os.path.join(self.main_dir, "ExtractAI/results")
-        
-        if os.path.exists(paths["wrk_dir"]):
-            self.wrk_dir = paths["wrk_dir"]
-        elif paths["wrk_dir"] == "" and paths["framework"]:
-            self.wrk_dir = os.path.join(paths["root_dir"], "wrkdir")
-        else:
-            print(f"[FE] ❗ Error: Work directory {paths['wrk_dir']} does not exist or Not enabled the framework. Please check the configuration.")   
+        self.plot_path = os.path.join(self.res_dir, "plots") 
 
-    
 
 ####################################
 ### STORE and LOAD Events values ###
@@ -277,7 +267,7 @@ class feature_extraction:
         # Compute the Spearman correlation between events (i.e. between columns)
         corr_matrix = final_df.corr(method=self.fe_config["corr_method"]).round(2)
 
-        self.plot_path = os.path.join(self.res_dir, "plots")
+        #self.plot_path = os.path.join(self.res_dir, "plots")
         plots.store_correlations_plots(corr_matrix, self.plot_path, bench_name, scaled=scaled)
 
         return corr_matrix, final_df
@@ -565,7 +555,9 @@ class feature_extraction:
         filt_data, filtered_indices, filtered_stats = feat_reduction.apply_ml_relevant_features(df_data, 
                                                             config=config,
                                                             baseline_metric="ev_value",
-                                                            logger=logging) 
+                                                            logger=logging,
+                                                            out_dir=self.plot_path,
+                                                            bench_name=bench_name) 
             
         filt_data.to_csv(os.path.join(self.res_dir, f"{bench_name}_complete_selected_evs.csv"), index=False)
 
@@ -740,19 +732,21 @@ class feature_extraction:
         pm_data_filtered, pm_data_scaled_filtered, pm_data_zeros_removed = self.process_feats(pm_data, pm_data_scaled, bench_name)
 
         if normalization_method == "global":
-            pm_data_ml = pm_data_scaled_filtered
+            data_for_ml = pm_data_scaled_filtered
         else:
-            pm_data_ml = pm_data_filtered
+            data_for_ml = pm_data_filtered
 
         # Step 2.5 - Advanced variance filtering: Keep events with high variance across scenarios
         if self.fe_config.get("extract_high_variance_events", True):
             data_filter_result = self.retrieve_constant_events(
-                feature_data_dict=pm_data_ml,
+                feature_data_dict=data_for_ml,
                 raw_data_dict=pm_data_zeros_removed,
                 bench_name=bench_name,
                 variance_threshold=self.fe_config.get("events_variance_tolerance", 0.3),  # Default threshold
                 min_scenarios=3
             )
+            plots.plot_cov_histogram(data_filter_result['variance_analysis'], self.plot_path, bench_name)
+            plots.plot_event_retention(initial_event_count, data_filter_result['high_variance_events'], self.plot_path, bench_name)
 
             pm_data_zeros_removed = data_filter_result['filtered_raw_data']
             high_variance_events = data_filter_result['high_variance_events']
@@ -760,14 +754,16 @@ class feature_extraction:
             # Report cumulative filtering results
             final_event_count = len(high_variance_events)
             total_removed = initial_event_count - final_event_count
-        
-        # Enhanced logging for pipeline summary
-        logging.info(f"=== Feature Extraction Pipeline Summary for {bench_name} ===")
-        logging.info(f"Initial events: {initial_event_count}")
-        logging.info(f"Final events retained: {final_event_count}, Events removed: {total_removed}")
-        logging.info(f"Overall retention rate: {final_event_count/initial_event_count*100:.2f}%")
-        logging.info(f"Final retained events: {high_variance_events}")
-        logging.info("======= END =======")
+
+            plots.plot_event_presence_heatmap(pm_data_zeros_removed, self.plot_path, bench_name, tag='post')
+
+            # Enhanced logging for pipeline summary
+            logging.info(f"=== Feature Extraction Pipeline Summary for {bench_name} ===")
+            logging.info(f"Initial events: {initial_event_count}")
+            logging.info(f"Final events retained: {final_event_count}, Events removed: {total_removed}")
+            logging.info(f"Overall retention rate: {final_event_count/initial_event_count*100:.2f}%")
+            logging.info(f"Final retained events: {high_variance_events}")
+            logging.info("======= END =======")
 
         # Step 3 - Apply Correlation
         representative_events = self.apply_correlation(data_for_ml, bench_name)
@@ -790,6 +786,9 @@ class feature_extraction:
             representative_events = [ev for ev in representative_events if ev in ml_evs]
             # Use timeseries PCA
             pca_explained_var, pca_top_events = self.pca_timeseries_application(pm_data_zeros_removed, representative_events, selected_feats=filt_stats_name, feats_data=data_complete)
+        
+        # Plot the PCA explained variance
+        plots.plot_pca_scree(pca_explained_var, self.plot_path, bench_name, tag=self.fe_config['pca'].get('pca_type','timeseries'))
 
         feat_extract_df_dict = {
             "representative_events": representative_events,
@@ -802,17 +801,16 @@ class feature_extraction:
             #"timeseries-pca_top_events": timeseries_results['top_interference_events']
         }
 
-
         #Store the feature extraction data in a file
         feat_extract_path = os.path.join(self.res_dir, f"{bench_name}_{normalization_method}_feature_extract.json")
         conv_data = data_feats.convert_dataframes(feat_extract_df_dict)
         if self.fe_config["pca"]["workload_impact"] if "workload_impact" in self.fe_config["pca"] else False:
-            series = {d['ev_name']: d['workload_impact'] for d in conv_data['feats-pca_top_events']}
+            series = {d['ev_name']: d['workload_impact_soft'] for d in conv_data['feats-pca_top_events']}
             conv_data['feats-pca_top_events'] = {'series': series}
         else:
             series, df = conv_data['feats-pca_top_events']
             conv_data['feats-pca_top_events'] = {'series': series.to_dict()}
-            
+
         print(f"[FE] 💾 Feature extraction data stored in {feat_extract_path}")
         with (open(feat_extract_path, "w", encoding="utf-8")) as f:
             json.dump(conv_data, f, indent=2)
