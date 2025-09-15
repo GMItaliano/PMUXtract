@@ -18,6 +18,9 @@ except Exception:
     from helper import plots
 
 DEBUG_FLAG = True
+LOW_VAR_THRESHOLD = 0.01    # Features with variance below this are removed
+MIN_MI_FEATURES = 4         # Minimum features to select with MI
+MIN_SFS_FEATURES = 2        # Minimum features to select with SFS
 
 def _estimators(estimator):
     estimators = {
@@ -56,14 +59,14 @@ def _OLD_sfs_application(data, target, n_features_to_select=2):      # apply the
         print(f"[FE] Error: SFS received zero-variance features: {zero_var_names}")
         raise ValueError(f"Cannot perform SFS with zero-variance features: {zero_var_names}")
     
-    # estimator = HistGradientBoostingRegressor(
-    #                                         max_depth=5,        # Moderate depth to avoid overfitting small dataset
-    #                                         max_iter=300,       # Enough boosting iterations for convergence
-    #                                         learning_rate=0.05, # Conservative learning rate for stability
-    #                                         l2_regularization=0.1, # Helps small dataset stability
-    #                                         random_state=42)  # Added random state for reproducibility
+    estimator = HistGradientBoostingRegressor(
+                                            max_depth=5,        # Moderate depth to avoid overfitting small dataset
+                                            max_iter=300,       # Enough boosting iterations for convergence
+                                            learning_rate=0.05, # Conservative learning rate for stability
+                                            l2_regularization=0.1, # Helps small dataset stability
+                                            random_state=42)  # Added random state for reproducibility
 
-    estimator = DecisionTreeRegressor(max_depth=5, random_state=42)
+    #estimator = DecisionTreeRegressor(max_depth=5, random_state=42)
 
     sfs = SequentialFeatureSelector(estimator, 
                                     n_features_to_select=n_features_to_select,
@@ -85,7 +88,7 @@ def _OLD_sfs_application(data, target, n_features_to_select=2):      # apply the
 def sfs_application(
     data: pd.DataFrame,
     target: np.ndarray,
-    n_features_to_select: int = 2,
+    n_features_to_select: int = MIN_SFS_FEATURES,
     estimator=None,
     cv: int = 5,
     out_dir: str = None,
@@ -153,7 +156,7 @@ def sfs_application(
 def mi_application(
     data: pd.DataFrame,
     target: np.ndarray,
-    n_features_to_select: int = 2,
+    n_features_to_select: int = MIN_MI_FEATURES,
     out_dir: str = None,
     bench_name: str = None,
 ):
@@ -202,7 +205,7 @@ def ml_combined(
     MI -> SFS, with plots generated at each step when out_dir & bench_name are provided.
     """
     if n_features_to_select is None:
-        n_features_to_select = [4, 2]
+        n_features_to_select = [MIN_MI_FEATURES, MIN_SFS_FEATURES]
 
     mi_feats, sfs_feats = n_features_to_select
 
@@ -288,14 +291,24 @@ def apply_ml_relevant_features(
 
     # prune low/zero variance
     var = X.var()
-    low = var[var < 1e-3].index.tolist()
+    low = var[var < LOW_VAR_THRESHOLD].index.tolist()
     if low:
         print(f"[FE] Removing {len(low)} low-variance features: {low}")
-        X = X.drop(columns=low)
+        if len(low) == X.shape[1]:
+            raise ValueError("All features have low variance; cannot proceed with feature selection")
+        elif len(low) >= X.shape[1]//4:
+            X = X.drop(columns=low)
+        else:
+            X = X.drop(columns=low[:X.shape[1]//4])
     const = [c for c in X.columns if X[c].nunique() <= 1]
     if const:
         print(f"[FE] Removing {len(const)} constant features: {const}")
-        X = X.drop(columns=const)
+        if len(const) == X.shape[1]:
+            raise ValueError("All features are constant; cannot proceed with feature selection")
+        elif len(const) >= X.shape[1]//4:
+            X = X.drop(columns=const)
+        else:
+            X = X.drop(columns=const[:X.shape[1]//4])
 
     if X.shape[1] == 0:
         raise ValueError("No valid features after variance filtering")
