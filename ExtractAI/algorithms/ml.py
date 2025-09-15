@@ -1,15 +1,49 @@
-from sklearn.feature_selection import mutual_info_regression, SequentialFeatureSelector
+from sklearn.feature_selection import mutual_info_regression
+from sklearn.model_selection import cross_val_score, KFold
+
 import numpy as np
-import pandas as pd 
-from ExtractAI.helper import normalize 
-from sklearn import preprocessing
+import pandas as pd
 
-from sklearn.linear_model import Lasso, Ridge, ElasticNet
-from sklearn.ensemble import RandomForestRegressor, HistGradientBoostingRegressor
-from sklearn.tree import DecisionTreeRegressor
-from sklearn.svm import SVR
+from sklearn.feature_selection import SequentialFeatureSelector
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeRegressor, ExtraTreeRegressor
+from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor, HistGradientBoostingRegressor, ExtraTreesRegressor
+from sklearn.linear_model import LinearRegression
 
-def sfs_application(data, target, n_features_to_select=2):      # apply the sequential forward selection to the data
+
+# Make sure the correct plots import is used in YOUR repo layout.
+try:
+    from ExtractAI.helper import plots
+except Exception:
+    from helper import plots
+
+DEBUG_FLAG = True
+
+def _estimators(estimator):
+    estimators = {
+        "Decision_Tree_regressor": DecisionTreeRegressor(max_depth=5, random_state=42),
+        "Extra_Tree_regressor": ExtraTreeRegressor(max_depth=5, random_state=42),
+        "Random_Forest_regressor": RandomForestRegressor(n_estimators=100, max_depth=5, random_state=42),
+        "Linear_regressor": LinearRegression(),
+        "Gradient_Boosting_regressor": GradientBoostingRegressor(n_estimators=100, learning_rate=0.1, max_depth=5, random_state=42),
+        "Hist_Gradient_Boosting_regressor": HistGradientBoostingRegressor(max_depth=5, max_iter=300, learning_rate=0.05, l2_regularization=0.1, random_state=42),
+        "Extra_Trees_regressor": ExtraTreesRegressor(n_estimators=100, max_depth=5, random_state=42),
+        "KNN_regressor": KNeighborsClassifier(n_neighbors=5)
+    }
+
+    return estimators.get(estimator, None) if estimator else estimators 
+
+def _test_sfs_estimators(data, target, n_features_to_select=2, out_dir=None, bench_name=None):
+    for name, est in _estimators(None).items():
+        print(f"\n[FE] Testing SFS with estimator: {name}")
+        try:
+            _ = sfs_application(data, target, n_features_to_select=n_features_to_select, estimator=est, estimator_name=name, out_dir=out_dir, bench_name=bench_name)
+        except Exception as e:
+            print(f"[FE] Error with estimator {name}: {e}")
+    
+
+
+def _OLD_sfs_application(data, target, n_features_to_select=2):      # apply the sequential forward selection to the data
     # Validate input data
     if data.shape[1] < n_features_to_select:
         print(f"[FE] Warning: Requested {n_features_to_select} features but only {data.shape[1]} available")
@@ -48,219 +82,273 @@ def sfs_application(data, target, n_features_to_select=2):      # apply the sequ
     
     return filtered_data, selected_indices
 
-
-def mi_application(data, target, n_features_to_select=2):             # apply the mutual information to the data
-    # Validate input data
+def sfs_application(
+    data: pd.DataFrame,
+    target: np.ndarray,
+    n_features_to_select: int = 2,
+    estimator=None,
+    cv: int = 5,
+    out_dir: str = None,
+    bench_name: str = None,
+    estimator_name: str = None
+):
     if data.shape[1] < n_features_to_select:
-        print(f"[FE] Warning: Requested {n_features_to_select} features but only {data.shape[1]} available")
+        print(f"[FE] Warning: requested {n_features_to_select} but only {data.shape[1]} features available")
         n_features_to_select = data.shape[1]
-    
-    # Check for zero-variance features
-    zero_var_cols = data.var() == 0
-    if zero_var_cols.any():
-        zero_var_names = data.columns[zero_var_cols].tolist()
-        print(f"[FE] Error: MI received zero-variance features: {zero_var_names}")
-        raise ValueError(f"Cannot perform MI with zero-variance features: {zero_var_names}")
-    
-    mi_scores = mutual_info_regression(data, target, random_state=42)
-    top_indices = np.argsort(mi_scores)[-n_features_to_select:]
-    filtered_data = data.iloc[:, top_indices]
-    
-    # Validate selected features and show MI scores
-    selected_features = data.columns[top_indices]
-    print(f"[FE] ✅ MI: Selected {len(top_indices)} features: {list(selected_features)}")
-    for i, feat_idx in enumerate(top_indices):
-        feat_name = data.columns[feat_idx]
-        mi_score = mi_scores[feat_idx]
-        feat_var = data.iloc[:, feat_idx].var()
-        print(f"  {feat_name}: MI_score={mi_score:.6f}, variance={feat_var:.6f}")
-    
-    return filtered_data, top_indices
 
-def ml_combined(data, target, n_features_to_select=None): 
+    # sanity checks
+    zero_var = data.var() == 0
+    if zero_var.any():
+        names = data.columns[zero_var].tolist()
+        raise ValueError(f"Cannot perform SFS with zero-variance features: {names}")
+
+    if estimator is None:
+        estimator = DecisionTreeRegressor(max_depth=5, random_state=42)
+
+    remaining = list(data.columns)
+    selected = []
+    history = []
+
+    # CV splitter (deterministic)
+    splitter = KFold(n_splits=cv, shuffle=True, random_state=42)
+
+    for k in range(1, n_features_to_select + 1):
+        best_feat, best_score = None, -np.inf
+        for feat in remaining:
+            cols = selected + [feat]
+            Xk = data[cols].values
+            # R² can be negative; that's fine—use as is for comparison
+            scores = cross_val_score(estimator, Xk, target, scoring="r2", cv=splitter, n_jobs=None)
+            score = float(np.mean(scores))
+            if score > best_score:
+                best_score = score
+                best_feat = feat
+
+        if best_feat is None:
+            break
+
+        selected.append(best_feat)
+        remaining.remove(best_feat)
+        history.append({"k": k, "score": best_score, "added": best_feat})
+
+    # plot the SFS path if requested
+    if out_dir and bench_name:
+        try:
+            if estimator_name:
+                bench_name = f"{bench_name}_{estimator_name}"
+            plots.plot_sfs_path(history, out_dir, bench_name, metric_name="R2")
+        except Exception as e:
+            print(f"[FE] plot_sfs_path failed: {e}")
+
+    selected_indices = [data.columns.get_loc(c) for c in selected]
+    filtered_data = data.iloc[:, selected_indices]
+
+    print(f"[FE] ✅ SFS: Selected {len(selected_indices)} features: {selected}")
+    for c in selected:
+        print(f"  {c}: variance={data[c].var():.6f}")
+
+    return filtered_data, selected_indices, history
+
+
+def mi_application(
+    data: pd.DataFrame,
+    target: np.ndarray,
+    n_features_to_select: int = 2,
+    out_dir: str = None,
+    bench_name: str = None,
+):
     """
-    Combined MI + SFS feature selection pipeline.
-    First applies MI to reduce features, then SFS for final selection.
+    Mutual information selection; returns MI scores as a dict so we can plot.
+    """
+    if data.shape[1] < n_features_to_select:
+        print(f"[FE] Warning: requested {n_features_to_select} but only {data.shape[1]} features available")
+        n_features_to_select = data.shape[1]
+
+    zero_var = data.var() == 0
+    if zero_var.any():
+        names = data.columns[zero_var].tolist()
+        raise ValueError(f"Cannot perform MI with zero-variance features: {names}")
+
+    mi_scores = mutual_info_regression(data, target, random_state=42)
+    mi_dict = {feat: float(s) for feat, s in zip(data.columns, mi_scores)}
+
+    # plot MI ranking if requested
+    if out_dir and bench_name:
+        try:
+            plots.plot_mi_scores(mi_dict, out_dir, bench_name, top_n=min(30, len(mi_dict)))
+        except Exception as e:
+            print(f"[FE] plot_mi_scores failed: {e}")
+
+    top_idx = np.argsort(mi_scores)[-n_features_to_select:]
+    filtered_data = data.iloc[:, top_idx]
+
+    selected_features = data.columns[top_idx]
+    print(f"[FE] ✅ MI: Selected {len(top_idx)} features: {list(selected_features)}")
+    for idx in top_idx:
+        nm = data.columns[idx]
+        print(f"  {nm}: MI_score={mi_scores[idx]:.6f}, variance={data.iloc[:, idx].var():.6f}")
+
+    return filtered_data, top_idx, mi_dict
+
+
+def ml_combined(
+    data: pd.DataFrame,
+    target: np.ndarray,
+    n_features_to_select=None,
+    out_dir: str = None,
+    bench_name: str = None,
+):
+    """
+    MI -> SFS, with plots generated at each step when out_dir & bench_name are provided.
     """
     if n_features_to_select is None:
-        n_features_to_select = [4, 2]  # Default: MI to 4, then SFS to 2
+        n_features_to_select = [4, 2]
+
+    mi_feats, sfs_feats = n_features_to_select
+
+    mi_data, mi_indices, _mi_dict = mi_application(
+        data, target, n_features_to_select=mi_feats,
+        out_dir=out_dir, bench_name=bench_name
+    )
+
+    if DEBUG_FLAG:
+        print(f"⚠️ [DEBUG] Validating SFS estimator:")
+        _test_sfs_estimators(mi_data, target, n_features_to_select=sfs_feats, out_dir=out_dir, bench_name=bench_name)
+
+    final_data, sfs_rel_idx, _hist = sfs_application(
+        mi_data, target, n_features_to_select=sfs_feats,
+        out_dir=out_dir, bench_name=bench_name
+    )
     
-    mi_feats, sfs_feats = n_features_to_select[0], n_features_to_select[1]
-    
-    # Step 1: Apply MI to reduce feature space
-    mi_data, mi_indices = mi_application(data, target, n_features_to_select=mi_feats)
-    # Step 2: Apply SFS on MI-reduced features
-    final_data, sfs_relative_indices = sfs_application(mi_data, target, n_features_to_select=sfs_feats)
-    
-    # Convert relative SFS indices back to original feature indices
-    final_indices = [mi_indices[i] for i in sfs_relative_indices]
-    
-    print(f"[FE] ✅ Combined ML: MI selected {len(mi_indices)} features, SFS refined to {len(final_indices)} features")
-    
+    final_indices = [mi_indices[i] for i in sfs_rel_idx]
+
+    print(f"[FE] ✅ Combined ML: MI selected {len(mi_indices)} features, SFS refined to {len(final_indices)}")
     return final_data, final_indices
 
 
-#### Main function to run the feature selection
+def apply_ml_relevant_features(
+    data: pd.DataFrame,
+    config: dict,
+    baseline_metric: str = "ev_value",
+    base_feats: int = 4,
+    logger=None,
+    out_dir: str = None,
+    bench_name: str = None,
+):
 
-def apply_ml_relevant_features(data, config, baseline_metric="ev_value", base_feats=4, logger=None):
-        """
-        Enhanced ML feature selection that identifies statistical features most predictive of interference impact.
-        
-        Uses supervised learning to find which event statistics (mean, variance, etc.) best predict 
-        how much interference affects each performance event.
-            
-        Note: Uses baseline_metric (ev_value) as target, but all statistical features as predictors.
-            This approach learns: "Which statistical patterns best predict ev_value changes?"
-        """
+    use_mi = config.get("use_mi", False)
+    use_sfs = config.get("use_sfs", True)
 
-        use_mi = config.get("use_mi", False)
-        use_sfs = config.get("use_sfs", True)
-        #use_variance_aware_target = config.get("variance_aware_target", True)
-        
-        # Validation
-        if data.empty:
-            raise ValueError("Input data is empty")
-        if baseline_metric not in data.columns:
-            raise ValueError(f"Baseline metric '{baseline_metric}' not found in data columns")
-        
-        # Separate baseline and interference data
-        df_baseline = data[data["scenario"] == "solo"].copy()
-        df_interference = data[data["scenario"] != "solo"].copy()
-        
-        if df_baseline.empty:
-            raise ValueError("No baseline ('solo') scenario found in data")
-        if df_interference.empty:
-            raise ValueError("No interference scenarios found in data")
-        
-        print(f"[FE] ML Feature Selection: {len(df_baseline)} baseline samples, {len(df_interference)} interference samples")
-        
-        # Create baseline lookup with better error handling
-        baseline_dict = {}
-        for _, row in df_baseline.iterrows():
-            ev_name = row["ev_name"]
-            baseline_value = row[baseline_metric]
-            if pd.isna(baseline_value):
-                print(f"[FE] Warning: NaN baseline value for event {ev_name}")
-                continue
-            baseline_dict[ev_name] = baseline_value
-        
-        print(f"[FE] Created baseline lookup for {len(baseline_dict)} events")
-        
-        # Enhanced target variable creation
-        interference_impacts = []
-        valid_rows = []
-        variance_impacts = [] 
-        
-        for idx, row in df_interference.iterrows():
-            ev_name = row["ev_name"]
-            if ev_name not in baseline_dict:
-                continue
-                
-            baseline_val = baseline_dict[ev_name]
-            current_val = row[baseline_metric]
-            
-            if pd.isna(current_val) or pd.isna(baseline_val) or baseline_val == 0:
-                print(f"[FE] Warning: Invalid interference measurement for event {ev_name}")
-                continue
-            
-            relative_impact = current_val / baseline_val
-            interference_impacts.append(relative_impact)
-            valid_rows.append(idx)
-        
-        if len(interference_impacts) == 0:
-            raise ValueError("No valid interference impact measurements found")
-        
-        # Filter to valid rows only
-        df_interference_valid = df_interference.loc[valid_rows].copy()
-        target = np.array(interference_impacts)
-        
-        print(f"[FE] Created {len(target)} valid interference impact measurements")
-        print(f"[FE] Target statistics: mean={target.mean():.3f}, std={target.std():.3f}, range=[{target.min():.3f}, {target.max():.3f}]")
-       
-        # Prepare features matrix (remove metadata columns)
-        metadata_cols = ["scenario", "ev_name", "ev_number"]
-        feature_cols = [col for col in df_interference_valid.columns if col not in metadata_cols]
-        features_df = df_interference_valid[feature_cols].copy()
-        metadata_df = df_interference_valid[metadata_cols].copy()
-        
-        # Handle missing values
-        if features_df.isnull().any().any():
-            print(f"[FE] Warning: Found NaN values in features, filling with median")
-            features_df = features_df.fillna(features_df.median())
-        
-        # Critical Fix: Remove zero-variance and near-zero-variance features
-        feature_variances = features_df.var()
-        low_variance_features = feature_variances[feature_variances < 0.001].index.tolist()
-        
-        if low_variance_features:
-            print(f"[FE] Warning: Removing {len(low_variance_features)} zero/low-variance features: {low_variance_features}")
-            features_df = features_df.drop(columns=low_variance_features)
-        
-        # Additional check: Remove features that are constant (all same value)
-        constant_features = []
-        for col in features_df.columns:
-            if features_df[col].nunique() <= 1:
-                constant_features.append(col)
-        
-        if constant_features:
-            print(f"[FE] Warning: Removing {len(constant_features)} constant features: {constant_features}")
-            features_df = features_df.drop(columns=constant_features)
-        
-        # Check if we still have enough features
-        if features_df.shape[1] == 0:
-            raise ValueError("No valid features remaining after filtering zero-variance and constant features")
-        
-        print(f"[FE] Feature matrix shape after cleaning: {features_df.shape}")
-        print(f"[FE] Remaining features: {list(features_df.columns)}")
-        print(f"[FE] Feature statistics:")
-        for col in features_df.columns:
-            col_stats = features_df[col]
-            print(f"  {col}: min={col_stats.min():.3f}, max={col_stats.max():.3f}, var={col_stats.var():.6f}")
-        
-        print(f"[FE] Available features: {list(features_df.columns)}")
-        
-        # Validate target for supervised methods
-        if use_mi and len(target) == 0:
-            raise ValueError("Target variable is empty - cannot perform supervised feature selection")
-        
-        # Apply feature selection with improved logic
-        try:
-            if use_mi and use_sfs:
-                # Fixed: Use different feature counts for MI and SFS
-                mi_feats = config.get("mi_feats", base_feats)
-                sfs_feats = config.get("sfs_feats", base_feats // 2)
-                end_filt_data, end_indices = ml_combined(features_df, target, 
-                                                            n_features_to_select=[mi_feats, sfs_feats])
-            elif use_mi:
-                mi_feats = config.get("mi_feats", base_feats)
-                end_filt_data, end_indices = mi_application(features_df, target, 
-                                                                n_features_to_select=mi_feats)
-            else:  # SFS only
-                sfs_feats = config.get("sfs_feats", base_feats)
-                end_filt_data, end_indices = sfs_application(features_df, target, 
-                                                                n_features_to_select=sfs_feats)
-        except Exception as e:
-            print(f"[FE] Error in feature selection: {e}")
-            # Fallback: use variance-based selection
-            print(f"[FE] Falling back to variance-based feature selection")
-            feature_variances = features_df.var()
-            top_var_indices = feature_variances.nlargest(base_feats).index
-            end_indices = [features_df.columns.get_loc(col) for col in top_var_indices]
-            end_filt_data = features_df.iloc[:, end_indices]
-        
-        filtered_stats = [features_df.columns[i] for i in end_indices]
-        final_dataset = pd.concat([metadata_df.reset_index(drop=True), 
-                                   features_df.reset_index(drop=True)], axis=1)
-        
-        # Enhanced logging
-        method_name = "MI + SFS" if (use_mi and use_sfs) else "MI" if use_mi else "SFS"
-        logger.info(f"====== ML Relevant Features by {method_name} ====== ")
-        logger.info(f"#### Input: {features_df.shape[0]} samples, {features_df.shape[1]} features ####")
-        logger.info(f"#### Output: {len(end_indices)} selected features ####")
-        logger.info(f"#### Selected Features: {filtered_stats} ####")
-        logger.info(f"#### Feature Indices: {end_indices} ####")
-        logger.info(f"#### Target Impact Range: [{target.min():.3f}, {target.max():.3f}] ####")
-        logger.info(f"#### Target Impact Average: [{target.mean():.3f}] ####")
-        logger.info(f"====== END ====== ")
+    if data.empty:
+        raise ValueError("Input data is empty")
+    if baseline_metric not in data.columns:
+        raise ValueError(f"Baseline metric '{baseline_metric}' not found in data columns")
 
-        return final_dataset, end_indices, filtered_stats
+    df_baseline = data[data["scenario"] == "solo"].copy()
+    df_interf = data[data["scenario"] != "solo"].copy()
+    if df_baseline.empty:
+        raise ValueError("No baseline ('solo') scenario found in data")
+    if df_interf.empty:
+        raise ValueError("No interference scenarios found in data")
+
+    print(f"[FE] ML Feature Selection: {len(df_baseline)} baseline samples, {len(df_interf)} interference samples")
+
+    # baseline lookup
+    baseline = {}
+    for _, r in df_baseline.iterrows():
+        if not pd.isna(r[baseline_metric]):
+            baseline[r["ev_name"]] = r[baseline_metric]
+
+    # build target (relative impact)
+    impacts, valid_rows = [], []
+    for idx, r in df_interf.iterrows():
+        ev = r["ev_name"]
+        if ev not in baseline:
+            continue
+        b = baseline[ev]; y = r[baseline_metric]
+        if pd.isna(y) or pd.isna(b) or b == 0:
+            continue
+        impacts.append(y / b)
+        valid_rows.append(idx)
+
+    if not impacts:
+        raise ValueError("No valid interference impact measurements found")
+
+    df_interf_valid = df_interf.loc[valid_rows].copy()
+    target = np.asarray(impacts, dtype=float)
+
+    metadata_cols = ["scenario", "ev_name", "ev_number"]
+    feature_cols = [c for c in df_interf_valid.columns if c not in metadata_cols]
+    X = df_interf_valid[feature_cols].copy()
+    Y_meta = df_interf_valid[metadata_cols].copy()
+
+    if X.isnull().any().any():
+        print("[FE] Warning: NaN in features; filling with median")
+        X = X.fillna(X.median())
+
+    # prune low/zero variance
+    var = X.var()
+    low = var[var < 1e-3].index.tolist()
+    if low:
+        print(f"[FE] Removing {len(low)} low-variance features: {low}")
+        X = X.drop(columns=low)
+    const = [c for c in X.columns if X[c].nunique() <= 1]
+    if const:
+        print(f"[FE] Removing {len(const)} constant features: {const}")
+        X = X.drop(columns=const)
+
+    if X.shape[1] == 0:
+        raise ValueError("No valid features after variance filtering")
+
+    print(f"[FE] Feature matrix after cleaning: {X.shape}; features={list(X.columns)}")
+
+    try:
+        if use_mi and use_sfs:
+            mi_feats = config.get("mi_feats", base_feats)
+            sfs_feats = config.get("sfs_feats", max(1, base_feats // 2))
+            end_X, end_idx = ml_combined(
+                X, target,
+                n_features_to_select=[mi_feats, sfs_feats],
+                out_dir=out_dir, bench_name=bench_name
+            )
+        elif use_mi:
+            mi_feats = config.get("mi_feats", base_feats)
+            end_X, end_idx, _mi = mi_application(
+                X, target, n_features_to_select=mi_feats,
+                out_dir=out_dir, bench_name=bench_name
+            )
+        else:
+            sfs_feats = config.get("sfs_feats", base_feats)
+            end_X, end_idx, _hist = sfs_application(
+                X, target, n_features_to_select=sfs_feats,
+                out_dir=out_dir, bench_name=bench_name
+            )
+
+            if DEBUG_FLAG:
+                print(f"⚠️ [DEBUG] Validating SFS estimator:")
+                _test_sfs_estimators(X, target, n_features_to_select=sfs_feats, out_dir=out_dir, bench_name=bench_name)
+
+    except Exception as e:
+        print(f"[FE] Error in feature selection: {e}")
+        print("[FE] Falling back to variance-based selection")
+        top = X.var().nlargest(base_feats).index
+        end_idx = [X.columns.get_loc(c) for c in top]
+        end_X = X.iloc[:, end_idx]
+
+    filtered_stats = [X.columns[i] for i in end_idx]
+
+    # logging (if provided)
+    method_name = "MI + SFS" if (use_mi and use_sfs) else ("MI" if use_mi else "SFS")
+    if logger is not None:
+        logger.info(f"====== ML Relevant Features by {method_name} ======")
+        logger.info(f"Input: {X.shape[0]} samples, {X.shape[1]} features")
+        logger.info(f"Output: {len(end_idx)} selected features")
+        logger.info(f"Selected Features: {filtered_stats}")
+        logger.info(f"Feature Indices: {end_idx}")
+        logger.info(f"Target stats: mean={target.mean():.3f}, std={target.std():.3f}, "
+                    f"range=[{target.min():.3f}, {target.max():.3f}]")
+        logger.info("====== END ======")
+
+    # keep same return signature you already use
+    final_dataset = pd.concat([Y_meta.reset_index(drop=True), X.reset_index(drop=True)], axis=1)
+    return final_dataset, end_idx, filtered_stats
