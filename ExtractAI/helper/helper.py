@@ -13,7 +13,7 @@ FILENAME_PATTERN = re.compile(
     r'(?P<interf_type>(?:interf(?:_cc_(?P<cc_interf>\d+)_(?P<cc_solo>\d+))?|[a-z]+(?:_[A-Za-z0-9-]+)*))_'
     r'(?P<cpu_count>\d+)cpu_'
     r'(?P<monitor_type>pm|bm)_(?:counts|median)\.csv$'
-    r'|^(?P<barefile>(interf(?:_cc_(?P<cc_interf_b>\d+)_(?P<cc_solo_b>\d+))?|interf|solo))\.csv$'
+    r'|^(?P<barefile>(interf(?:_cc_(?P<cc_interf_b>\d+)_(?P<cc_solo_b>\d+)(?:-(?P<cc_size_b>\d+)))?|interf|solo))\.csv$'
 )
 
 
