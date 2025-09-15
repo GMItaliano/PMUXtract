@@ -72,28 +72,6 @@ def parse_filename(fname: str) -> dict:
 
     return result
 
-
-def setup_logging(log_dir, log_filename=None):
-    os.makedirs(log_dir, exist_ok=True)
-    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    if log_filename is None:
-        log_filename = f"feature_extraction_{timestamp}.log"
-    else:
-        log_filename = f"{log_filename}_{timestamp}.log"
-    log_path = os.path.join(log_dir, log_filename)
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s [%(levelname)s] %(message)s",
-        handlers=[
-            logging.FileHandler(log_path, mode='a', encoding='utf-8'),
-            logging.StreamHandler()
-        ]
-    )
-    logging.info("Logging initialized.")
-    logging.info(f"Log file: {log_path}")
-    logging.info(f"Current working directory: {os.path.abspath(os.getcwd())}")
-    return logging
-
 def get_common_events_across_scenarios(pm_data):
     # Start with the set of events from the first scenario
     common_cols = set(next(iter(pm_data.values())).columns)
@@ -109,36 +87,6 @@ def filter_events_by_scenario_variance(data_df, variance_threshold=0.1, min_scen
     """
     Analyzes a feature-augmented DataFrame to identify events that show high variance
     between different interference scenarios, indicating sensitivity to interference.
-    
-    Parameters:
-    -----------
-    data_df : pd.DataFrame
-        Feature-augmented DataFrame with columns: ['scenario', 'ev_name', 'ev_value', ...]
-        where scenario indicates different interference types (solo, interf_cc_X_Y, etc.)
-    
-    variance_threshold : float, default=0.1
-        Minimum coefficient of variation (std/mean) required for an event to be considered
-        as varying significantly between scenarios
-    
-    min_scenarios : int, default=3
-        Minimum number of scenarios an event must appear in to be considered for analysis
-    
-    Returns:
-    --------
-    list
-        List of event names that show significant variance between scenarios
-    
-    dict
-        Dictionary with detailed variance statistics for each event:
-        {
-            'ev_name': {
-                'coefficient_of_variation': float,
-                'mean_across_scenarios': float,
-                'std_across_scenarios': float,
-                'scenario_count': int,
-                'scenario_values': dict  # {scenario: ev_value}
-            }
-        }
     """
     
     # Group by event name to analyze variance across scenarios
@@ -204,39 +152,6 @@ def filter_events_by_scenario_variance(data_df, variance_threshold=0.1, min_scen
 def retrieve_event_data(feature_data_dict, raw_data_dict, event_names, scenarios=None):
     """
     Retrieves both feature-augmented and raw data for specified events and scenarios.
-    
-    Parameters:
-    -----------
-    feature_data_dict : dict
-        Dictionary with scenario names as keys and feature-augmented DataFrames as values
-        Structure: {scenario: DataFrame with ['ev_name', 'ev_value', 'ev_mean', 'ev_variance', ...]}
-    
-    raw_data_dict : dict
-        Dictionary with scenario names as keys and raw timeseries DataFrames as values
-        Structure: {scenario: DataFrame with event names as columns and timeseries as rows}
-    
-    event_names : list
-        List of event names to retrieve data for
-    
-    scenarios : list, optional
-        List of specific scenarios to retrieve. If None, retrieves all available scenarios
-    
-    Returns:
-    --------
-    dict
-        Dictionary containing retrieved data:
-        {
-            'feature_data': {
-                scenario: DataFrame with filtered feature data for specified events
-            },
-            'raw_data': {
-                scenario: DataFrame with filtered raw data for specified events
-            },
-            'available_scenarios': list of scenarios found in both datasets,
-            'available_events': list of events found in both datasets,
-            'missing_events': list of events not found in data,
-            'missing_scenarios': list of scenarios not found in data
-        }
     """
     
     # Determine available scenarios
@@ -267,6 +182,9 @@ def retrieve_event_data(feature_data_dict, raw_data_dict, event_names, scenarios
                 feature_df = pd.DataFrame(feature_df)
             
             # Filter by event names
+            if 'ev_name' not in feature_df.columns:
+                print(f"\t ⚠️ [Helper] Warning: 'ev_name' column missing in feature data for scenario {scenario}. Skipping. ⚠️")
+                continue
             scenario_feature_data = feature_df[feature_df['ev_name'].isin(event_names)]
             filtered_feature_data[scenario] = scenario_feature_data
         
