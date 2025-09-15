@@ -6,6 +6,7 @@ import csv
 import logging
 import shutil
 from math import ceil
+from datetime import datetime
 
 # Feature Selection
 import networkx as nx
@@ -25,6 +26,27 @@ from ExtractAI.helper import plots
 from ExtractAI.helper import normalize
 from ExtractAI.algorithms import ml as feat_reduction
 from ExtractAI.algorithms import pca
+
+def setup_logging(log_dir, log_filename=None):
+    os.makedirs(log_dir, exist_ok=True)
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    if log_filename is None:
+        log_filename = f"feature_extraction_{timestamp}.log"
+    else:
+        log_filename = f"{log_filename}_{timestamp}.log"
+    log_path = os.path.join(log_dir, log_filename)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(message)s",
+        handlers=[
+            logging.FileHandler(log_path, mode='a', encoding='utf-8'),
+            logging.StreamHandler()
+        ]
+    )
+    logging.info("Logging initialized.")
+    logging.info(f"Log file: {log_path}")
+    logging.info(f"Current working directory: {os.path.abspath(os.getcwd())}")
+    return logging
 
 class feature_extraction:
     def __init__(self):
@@ -713,7 +735,7 @@ class feature_extraction:
                 os.makedirs(self.res_dir, exist_ok=True)
 
         log_dir = os.path.join(self.res_dir, "logs")
-        logging = helper.setup_logging(log_dir)
+        logging = setup_logging(log_dir)
         normalization_method = self.fe_config.get("normalization_method", "none")
 
         pm_data = []
