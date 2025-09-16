@@ -296,16 +296,19 @@ def apply_ml_relevant_features(
         print(f"[FE] Removing {len(low)} low-variance features: {low}")
         if len(low) == X.shape[1]:
             raise ValueError("All features have low variance; cannot proceed with feature selection")
-        elif len(low) >= X.shape[1]//4:
+        elif len(low) <= X.shape[1]//2:
+            print(f"[FE] ⚠️ Warning: More than half features are low-variance; removing only first quarter")
             X = X.drop(columns=low)
         else:
+            print(f"[FE] ⚠️ Warning: Removing low-variance features: {low[:X.shape[1]//4]}")
             X = X.drop(columns=low[:X.shape[1]//4])
     const = [c for c in X.columns if X[c].nunique() <= 1]
     if const:
         print(f"[FE] Removing {len(const)} constant features: {const}")
         if len(const) == X.shape[1]:
             raise ValueError("All features are constant; cannot proceed with feature selection")
-        elif len(const) >= X.shape[1]//4:
+        elif len(const) <= X.shape[1]//4:
+            print(f"[FE] ⚠️ Warning: Removing constant features: {const}")
             X = X.drop(columns=const)
         else:
             X = X.drop(columns=const[:X.shape[1]//4])
