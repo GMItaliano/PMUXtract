@@ -4,7 +4,7 @@ from datetime import datetime
 import pandas as pd
 import re
 
-
+DEBUG_FLAG = True
 FILENAME_PATTERN = re.compile(
     r'^(?:(?P<vm1>[^_]+_ps_\d+_s_\d+)'  # optional VM spec
     r'_ev_(?P<event_code>0x[0-9A-Fa-f]+-0x[0-9A-Fa-f]+)'
@@ -15,8 +15,6 @@ FILENAME_PATTERN = re.compile(
     r'(?P<monitor_type>pm|bm)_(?:counts|median)\.csv$'
     r'|^(?P<barefile>(interf(?:_cc_(?P<cc_interf_b>\d+)_(?P<cc_solo_b>\d+)(?:-(?P<cc_size_b>\d+)))?|interf|solo))\.csv$'
 )
-
-
 
 def parse_filename(fname: str) -> dict:
     fname = os.path.basename(fname)
@@ -131,20 +129,21 @@ def filter_events_by_scenario_variance(data_df, variance_threshold=0.1, min_scen
         key=lambda x: variance_analysis[x]['coefficient_of_variation'], 
         reverse=True
     )
-    
-    print(f"[Helper] 🔍 Variance Analysis Results:")
-    print(f"[Helper] Total events analyzed: {len(variance_analysis)}")
-    print(f"[Helper] Events with high variance (>= {variance_threshold}): {len(high_variance_events)}")
-    print(f"[Helper] High variance events: {high_variance_events[:10]}...")  # Show top 10
-    
-    # Log detailed statistics for top events
-    print(f"[Helper] 📊 Top 5 Most Variable Events:")
-    for i, event in enumerate(high_variance_events[:5]):
-        stats = variance_analysis[event]
-        print(f"  {i+1}. {event}:")
-        print(f"     CoV: {stats['coefficient_of_variation']:.3f}, "
-              f"Mean: {stats['mean_across_scenarios']:.2f}, "
-              f"Scenarios: {stats['scenario_count']}")
+
+    if DEBUG_FLAG:
+        print(f"[Helper] 🔍 Variance Analysis Results:")
+        print(f"[Helper] Total events analyzed: {len(variance_analysis)}")
+        print(f"[Helper] Events with high variance (>= {variance_threshold}): {len(high_variance_events)}")
+        print(f"[Helper] High variance events: {high_variance_events[:10]}...")  # Show top 10
+        
+        # Log detailed statistics for top events
+        print(f"[Helper] 📊 Top 5 Most Variable Events:")
+        for i, event in enumerate(high_variance_events[:5]):
+            stats = variance_analysis[event]
+            print(f"  {i+1}. {event}:")
+            print(f"     CoV: {stats['coefficient_of_variation']:.3f}, "
+                f"Mean: {stats['mean_across_scenarios']:.2f}, "
+                f"Scenarios: {stats['scenario_count']}")
     
     return high_variance_events, variance_analysis
 
@@ -183,7 +182,8 @@ def retrieve_event_data(feature_data_dict, raw_data_dict, event_names, scenarios
             
             # Filter by event names
             if 'ev_name' not in feature_df.columns:
-                print(f"\t ⚠️ [Helper] Warning: 'ev_name' column missing in feature data for scenario {scenario}. Skipping. ⚠️")
+                if DEBUG_FLAG:
+                    print(f"\t ⚠️ [Helper] Warning: 'ev_name' column missing in feature data for scenario {scenario}. Skipping. ⚠️")
                 continue
             scenario_feature_data = feature_df[feature_df['ev_name'].isin(event_names)]
             filtered_feature_data[scenario] = scenario_feature_data
@@ -221,25 +221,26 @@ def retrieve_event_data(feature_data_dict, raw_data_dict, event_names, scenarios
     missing_scenarios = list(set(scenarios) - set(available_scenarios)) if 'missing_scenarios' not in locals() else missing_scenarios
     
     # Summary statistics
-    print(f"[Helper] 📊 Data Retrieval Summary:")
-    print(f"[Helper] Requested events: {len(event_names)}")
-    print(f"[Helper] Available events: {len(available_events)}")
-    print(f"[Helper] Missing events: {len(missing_events)} - {missing_events}")
-    print(f"[Helper] Requested scenarios: {len(scenarios)}")
-    print(f"[Helper] Available scenarios: {len(available_scenarios)}")
-    print(f"[Helper] Missing scenarios: {len(missing_scenarios)} - {missing_scenarios}")
+    if DEBUG_FLAG:
+        print(f"[Helper] 📊 Data Retrieval Summary:")
+        print(f"[Helper] Requested events: {len(event_names)}")
+        print(f"[Helper] Available events: {len(available_events)}")
+        print(f"[Helper] Missing events: {len(missing_events)} - {missing_events}")
+        print(f"[Helper] Requested scenarios: {len(scenarios)}")
+        print(f"[Helper] Available scenarios: {len(available_scenarios)}")
+        print(f"[Helper] Missing scenarios: {len(missing_scenarios)} - {missing_scenarios}")
     
-    # Feature data summary
-    if filtered_feature_data:
-        print(f"[Helper] 📈 Feature Data Retrieved:")
-        for scenario, df in filtered_feature_data.items():
-            print(f"  {scenario}: {len(df)} rows, {len(df['ev_name'].unique()) if not df.empty else 0} unique events")
-    
-    # Raw data summary
-    if filtered_raw_data:
-        print(f"[Helper] 📉 Raw Data Retrieved:")
-        for scenario, df in filtered_raw_data.items():
-            print(f"  {scenario}: {df.shape[0]} samples, {df.shape[1]} events")
+        # Feature data summary
+        if filtered_feature_data:
+            print(f"[Helper] 📈 Feature Data Retrieved:")
+            for scenario, df in filtered_feature_data.items():
+                print(f"  {scenario}: {len(df)} rows, {len(df['ev_name'].unique()) if not df.empty else 0} unique events")
+        
+        # Raw data summary
+        if filtered_raw_data:
+            print(f"[Helper] 📉 Raw Data Retrieved:")
+            for scenario, df in filtered_raw_data.items():
+                print(f"  {scenario}: {df.shape[0]} samples, {df.shape[1]} events")
     
     return {
         'feature_data': filtered_feature_data,
