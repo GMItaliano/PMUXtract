@@ -1,8 +1,18 @@
 Framework: True # Whether to use multiple directories for work files use [True/False] and write the wrk_dir as a list of directories
 Paths: {
-    "framework": False,
     "root_dir":"/home/goncalo/ML-perf/ExtractAI" ,  # Root directory for the project, where the config.yaml is located
-    "wrk_dir": "/home/goncalo/ML-perf/storage/diogo_values/clean_susanc_small" , #/home/goncalo/ML-perf/organized_results/mibench/linux_ps_1000_s_10000/qsort_small_en-perf, # Directory for work files (files for the data to be used), if not set will use the root_dir
+    "wrk_dir": [
+        /home/goncalo/ML-perf/storage/mibench_results/linux/bitcount_large, 
+        /home/goncalo/ML-perf/storage/mibench_results/linux/bitcount_small, 
+        /home/goncalo/ML-perf/storage/mibench_results/linux/qsort_large, 
+        /home/goncalo/ML-perf/storage/mibench_results/linux/qsort_small, 
+        #/home/goncalo/ML-perf/storage/mibench_results/linux/susanc_large,  # Susanc large is broken 
+        #/home/goncalo/ML-perf/storage/mibench_results/linux/susanc_small,  # Susanc small is broken
+        /home/goncalo/ML-perf/storage/mibench_results/linux/susane_large, 
+        /home/goncalo/ML-perf/storage/mibench_results/linux/susane_small, 
+        /home/goncalo/ML-perf/storage/mibench_results/linux/susans_large, 
+        /home/goncalo/ML-perf/storage/mibench_results/linux/susans_small, 
+    ], # Directory for work files (files for the data to be used), if not set will use the root_dir
     "res_dir": "", # Directory for results, if not set will use the root_dir/results
 }
 
@@ -11,18 +21,21 @@ ExtractAI:
     "use_expanded_feats": False                     # Use expanded features
     "normalization_method": "None"
     "extract_high_variance_events": True            # Enable high-variance event extraction
-    "events_variance_tolerance": 0.15               # Threshold for feature variance (0.0-1.0)
-    "corr_threshold": 0.9                           # Correlation threshold
-    "corr_method" : "spearman"
+    "events_variance_tolerance": 0.05               # Threshold for feature variance (0.0-1.0)
+    "CorrelationAnalysis":                          # Correlation Analysis setup
+        "corr_threshold": 0.80                      # Correlation threshold
+        "corr_method" : "spearman"
+        "grouping_method": "complete"               # Grouping method for hierarchical clustering  
+        "k_mutual": 4
     "machine_learning":                             # SFS and MI setup
         "use_mi": True                              # Enable MI
         "use_sfs": True                             # Enable SFS
         "mi_feats": 8                               # How many features to reduce to in MI
-        "sfs_feats": 8                              # How many features to reduce to in SFS
+        "sfs_feats": 4                              # How many features to reduce to in SFS
 
     "pca": 
         "pca_type": "timeseries"                    # Enable PCA
         "workload_impact": True                     # Enable workload impact analysis
-        "pca_feats": 8                              # How many features to use in PCA
-        "pca_threshold": 0.99                       # PCA threshold
-        "pca_ev_extract": 12                        # How many events to extract in PCA
+        "pca_feats": 4                              # How many features to use in PCA
+        "pca_threshold": 0.98                       # PCA threshold
+        "pca_ev_extract": 8                         # How many events to extract in PCA
