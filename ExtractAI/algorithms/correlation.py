@@ -178,10 +178,10 @@ class CorrelationAnalyzer:
                 if corr_val >= threshold:
                     similar_pairs.append((events[i], events[j], corr_val))
 
-        logging.info(f"=== Similar event pairs (corr > {threshold}) ===")
+        self.logging.info(f"=== Similar event pairs (corr > {threshold}) ===")
         for e1, e2, corr in similar_pairs:
-            logging.info(f"{e1} & {e2}: {corr}")
-        logging.info("======= END =======")
+            self.logging.info(f"{e1} & {e2}: {corr}")
+        self.logging.info("======= END =======")
 
         return similar_pairs
 
@@ -215,7 +215,7 @@ class CorrelationAnalyzer:
         for i, comp_events in enumerate(clusters, 1):
             missing = [e for e in comp_events if e not in importance_df.index]
             if missing:
-                logging.warning(f"[FE] ⚠️ Missing events in importance_df for cluster {i}: {missing}")
+                self.logging.warning(f"[FE] ⚠️ Missing events in importance_df for cluster {i}: {missing}")
                 continue
 
             comp_df = importance_df.loc[comp_events].sort_values("score", ascending=True)
@@ -225,17 +225,17 @@ class CorrelationAnalyzer:
                 n_select = max(1, ceil(comp_size * GROUP_KEEP_RATIO))
                 selected = comp_df.head(n_select).index.tolist()
                 representatives.extend(selected)
-                logging.info(f"[FE] ✅ Cluster {i}: selected top-{n_select} reps from {comp_size} events.")
+                self.logging.info(f"[FE] ✅ Cluster {i}: selected top-{n_select} reps from {comp_size} events.")
             else:
                 isolated_scores.append((comp_df.index[0], comp_df.iloc[0]["score"]))
 
         if MAX_ISOLATED_SIZE:
             top_isolated = [e for e, _ in sorted(isolated_scores, key=lambda x: x[1])[:MAX_ISOLATED_SIZE]]
             representatives.extend(top_isolated)
-            logging.info(f"[FE] ➕ Added {len(top_isolated)} best isolated events: {top_isolated}")
+            self.logging.info(f"[FE] ➕ Added {len(top_isolated)} best isolated events: {top_isolated}")
 
         # Final log and visualization
-        logging.info(f"[FE] 🎯 Total selected representative events: {len(representatives)}")
+        self.logging.info(f"[FE] 🎯 Total selected representative events: {len(representatives)}")
 
         plots.visualize_event_graph_to_file(
             similar_pairs,
