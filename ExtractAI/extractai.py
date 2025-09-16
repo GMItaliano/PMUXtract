@@ -26,6 +26,7 @@ from ExtractAI.helper import plots
 from ExtractAI.helper import normalize
 from ExtractAI.algorithms import ml as feat_reduction
 from ExtractAI.algorithms import pca
+from ExtractAI.algorithms.correlation import CorrelationAnalyzer 
 
 def setup_logging(log_dir, log_filename=None):
     os.makedirs(log_dir, exist_ok=True)
@@ -97,204 +98,17 @@ class feature_extraction:
         repeated_events = [row for row in new_data if row["ev_name"] in existing_events]
         print(f"[FE] 🔎 FOUND {len(repeated_events)} repeated events in {out_file}")
 
-        write_mode = 'a' if file_exists else 'w'
+        write_mode = 'w+' if file_exists else 'w'
         with open(out_file, write_mode, newline='') as csvfile:
             writer = csv.DictWriter(csvfile, fieldnames=self.field_names)
             if not file_exists:
                 writer.writeheader()
             writer.writerows(new_data)
 
-###########################
-#### Helper Functions #####
-###########################
-    
-### Understanding the correlation matrix ###
-    
-    def get_similar_event_pairs(self, corr_matrix, threshold=0.8):
-        similar_pairs = []
-        events = corr_matrix.index.tolist()
-        # Iterate over lower triangle (excluding diagonal)
-        for i in range(len(events)):
-            for j in range(i+1, len(events)):
-                corr_val = corr_matrix.iloc[i, j]
-                if corr_val >= threshold:
-                    similar_pairs.append((events[i], events[j], corr_val))
-
-        logging.info(f"=== Similar event pairs (corr > {threshold}) ===")
-        for e1, e2, corr in similar_pairs:
-            logging.info(f"{e1} & {e2}: {corr}")
-        logging.info("======= END =======")
-
-        return similar_pairs
-    
-    def analyze_important_events(self, similar_pairs, event_data):
-        """
-        Given a correlation matrix and the list of similar event pairs (corr > threshold),
-        this function determines which similar events have higher importance based on:
-        - Interference impact (relative difference from solo baseline)
-        - Variance in interference impact (fluctuation across interference scenarios)
-        - Event connectivity (number of times an event appears in high-correlation pairs)
-        """
-
-        events = event_data.columns.tolist()
-        importance = pd.DataFrame(index=events)
-        
-        # Get baseline (solo) values - assuming first row is solo scenario
-        baseline_values = event_data.iloc[0]  # Solo scenario should be first
-        
-        # Calculate relative differences from baseline for each scenario
-        relative_differences = pd.DataFrame(index=event_data.index, columns=events)
-        
-        for scenario_idx in range(len(event_data)):
-            for event in events:
-                baseline_val = baseline_values[event]
-                current_val = event_data.iloc[scenario_idx][event]
-                
-                if baseline_val != 0:
-                    # Relative change: (interference - baseline) / baseline
-                    relative_diff = (current_val - baseline_val) / baseline_val
-                else:
-                    # Handle zero baseline case
-                    relative_diff = 0 if current_val == 0 else 1.0
-                
-                relative_differences.iloc[scenario_idx][event] = relative_diff
-        
-        # Use absolute relative differences to measure interference impact
-        abs_relative_diffs = relative_differences.abs()
-        
-        # Calculate importance metrics based on interference impact
-        importance['interference_impact'] = abs_relative_diffs.mean()  # Average interference impact
-        importance['interference_variance'] = abs_relative_diffs.var()  # Variability in interference impact
-        
-        # Count frequency from similar_pairs
-        freq = {event: 0 for event in events}
-        for e1, e2, _ in similar_pairs:
-            freq[e1] += 1
-            freq[e2] += 1
-        importance['similarity_count'] = pd.Series(freq)
-        
-        # Composite score: prioritize events with high interference impact and variance
-        importance['score'] = (
-            importance['interference_impact'].rank(ascending=False) +
-            importance['interference_variance'].rank(ascending=False) +
-            importance['similarity_count'].rank(ascending=False)
-        )
-        importance = importance.sort_values('score', ascending=True) # Lower score = more important as it has more impact
-
-
-        logging.info(f"=== Event Importance (Interference Impact) ===")
-        for event, row in importance.iterrows():
-            logging.info(f"{event}: score={row['score']:.2f} (impact={row['interference_impact']:.3f}, var={row['interference_variance']:.3f}, sim={row['similarity_count']})")
-        logging.info("======= END =======")
-
-        return importance
-
-    def select_representative_events(self, similar_pairs, importance_df, scaled=None, min_component_size = 2, max_isolated_size = 5, group_keep_ratio=0.0):
-        """
-        Build a graph where each node is an event, and edges exist between events with correlation > threshold.
-        Then, for each connected component, select the event with the highest importance (lowest composite score).
-        Returns a list of representative events.
-        """
-        G = nx.Graph()
-        G.add_weighted_edges_from(similar_pairs)
-        G.add_nodes_from(importance_df.index)
-
-        logging.info(f"[FE] 🛈 Graph has {G.number_of_nodes()} nodes and {G.number_of_edges()} edges.")
-        logging.info(f"[FE] 🧩 Found {nx.number_connected_components(G)} connected components.")
-
-        representatives = []
-        isolated_scores = []
-
-        for i, component in enumerate(nx.connected_components(G), 1):
-            comp_events = list(component)
-            missing = [e for e in comp_events if e not in importance_df.index]
-
-            if missing:
-                logging.warning(f"[FE] ⚠️ Missing events in importance_df for component {i}: {missing}")
-                continue
-
-            comp_df = importance_df.loc[comp_events].sort_values("score", ascending=True)
-            comp_size = len(comp_df)
-
-            if comp_size >= min_component_size:
-                n_select = max(1, ceil(comp_size * group_keep_ratio))
-                selected = comp_df.head(n_select).index.tolist()
-                representatives.extend(selected)
-                logging.info(f"[FE] ✅ Component {i}: selected top-{n_select} reps from {comp_size} events.")
-            else:
-                # Save best from isolated/small components
-                isolated_scores.append((comp_df.index[0], comp_df.iloc[0]["score"]))
-                logging.debug(f"[FE] Small component: kept '{comp_df.index[0]}'")
-
-        # Add best isolated events
-        if max_isolated_size:
-            top_isolated = [e for e, _ in isolated_scores[:max_isolated_size]]
-            representatives.extend(top_isolated)
-            logging.info(f"[FE] ➕ Added {len(top_isolated)} best isolated events: {top_isolated}")
-
-        # Final log and visualization
-        logging.info(f"[FE] 🎯 Total selected representative events: {len(representatives)}")
-
-        plots.visualize_event_graph_to_file(
-            similar_pairs,
-            importance_df,
-            representatives,
-            file_path=self.plot_path,
-            scaled=scaled
-        )
-
-        return representatives
-    
-
-
 
 ###########################
 ### Secondary Functions ###
 ###########################
-
-    # Compute the correlation matrix for each subdirectory and store the plots
-    def compute_subdirectory_correlation(self, dict_pm, bench_name, scaled=None):
-        """
-        For a given subdirectory, read all CSV files, transform each into a Series where
-        index = ev_name and value = ev_value (after filtering out 0 values), then compute
-        the correlation matrix between events (columns) across all files.
-        Returns the correlation matrix.
-        """
-        rows = []  # To store each CSV file's event values as a Series
-
-        for itype in dict_pm:
-            df = dict_pm[itype]
-            df = pd.DataFrame(df)
-            df.columns = self.field_names  # Expected: ['ev_number', 'ev_name', 'ev_value']
-
-            # Ensure ev_value is numeric
-            df["ev_value"] = pd.to_numeric(df["ev_value"], errors="coerce")
-        
-            # Group by ev_name and take mean if there are duplicates,
-            # then convert the result into a Series (index: ev_name, value: ev_value)
-            row = df.groupby("ev_name")["ev_value"].sum()
-            row = row[(row != 0) & (~row.isna())] # Check if no 0 value is stored
-            rows.append(row)
-
-        # Combine all rows into a DataFrame (each row = one file's measurements)
-        final_df = pd.DataFrame(rows)
-        # Keep only events (columns) that are valid (non-NaN and non-zero) in more than one row
-        valid_counts = (final_df.notna() & (final_df != 0)).sum()
-        final_df = final_df.loc[:, valid_counts > 1]
-
-        if "ev_name" in final_df.columns:
-            final_df = final_df.drop(columns=["ev_name"], errors="ignore")
-        # final_df now has columns = event names, rows = individual CSV files
-
-        # Compute the Spearman correlation between events (i.e. between columns)
-        corr_matrix = final_df.corr(method=self.fe_config["corr_method"]).round(2)
-
-        #self.plot_path = os.path.join(self.res_dir, "plots")
-        plots.store_correlations_plots(corr_matrix, self.plot_path, bench_name, scaled=scaled)
-
-        return corr_matrix, final_df
-
-    # apply machine learning to the data to retrieve the most relevant features 
     
     # apply the PCA to the data to retrieve the most important features
     def pca_feats_application(self, data, selected_feats):
@@ -613,7 +427,7 @@ class feature_extraction:
                 else:
                     logging.warning(f"[WARN] Skipping {f}")
 
-        pm_data_scaled = normalize.normalize_data_smart(pm_data, method="global") # scale ev data across all scenarios
+        pm_data_scaled = normalize.normalize_data_smart(pm_data) # scale ev data across all scenarios
 
         common_evs = helper.get_common_events_across_scenarios(pm_data)
         scaled_common_evs = helper.get_common_events_across_scenarios(pm_data_scaled)
@@ -788,8 +602,14 @@ class feature_extraction:
             logging.info("======= END =======")
 
         # Step 3 - Apply Correlation
-        representative_events = self.apply_correlation(data_for_ml, bench_name)
-        
+        representative_events = CorrelationAnalyzer(data_for_ml,
+                                                    bench_name,
+                                                    self.field_names,
+                                                    correlation_config=self.fe_config["CorrelationAnalysis"],
+                                                    logging=logging,
+                                                    plot_path=self.plot_path
+                                                    ).run()
+
         # Step 3.5 - Normalize the data for ML
         data_for_ml = normalize.normalize_data_smart(data_for_ml)
 
