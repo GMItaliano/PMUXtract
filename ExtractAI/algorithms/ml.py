@@ -17,7 +17,7 @@ try:
 except Exception:
     from helper import plots
 
-DEBUG_FLAG = True
+debug_flag = True
 LOW_VAR_THRESHOLD = 0.01    # Features with variance below this are removed
 MIN_MI_FEATURES = 4         # Minimum features to select with MI
 MIN_SFS_FEATURES = 2        # Minimum features to select with SFS
@@ -214,7 +214,7 @@ def ml_combined(
         out_dir=out_dir, bench_name=bench_name
     )
 
-    if DEBUG_FLAG:
+    if debug_flag:
         print(f"⚠️ [DEBUG] Validating SFS estimator:")
         _test_sfs_estimators(mi_data, target, n_features_to_select=sfs_feats, out_dir=out_dir, bench_name=bench_name)
 
@@ -340,7 +340,7 @@ def apply_ml_relevant_features(
                 out_dir=out_dir, bench_name=bench_name
             )
 
-            if DEBUG_FLAG:
+            if debug_flag:
                 print(f"⚠️ [DEBUG] Validating SFS estimator:")
                 _test_sfs_estimators(X, target, n_features_to_select=sfs_feats, out_dir=out_dir, bench_name=bench_name)
 

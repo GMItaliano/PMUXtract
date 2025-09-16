@@ -14,6 +14,8 @@ MAX_ISOLATED_SIZE = 6           # Max number of isolated events to keep based on
 GROUP_KEEP_RATIO = 0.0          # Keep only the top event in each group
 MIN_THRESHOLD = 0.8             # Minimum correlation threshold to consider events as similar
 
+debug_flag = True
+
 from scipy.spatial.distance import squareform
 from scipy.cluster.hierarchy import linkage, fcluster
 
