@@ -1,4 +1,5 @@
-Framework: True # Whether to use multiple directories for work files use [True/False] and write the wrk_dir as a list of directories
+Framework: True     # Whether to use multiple directories for work files use [True/False] and write the wrk_dir as a list of directories
+DEBUG: False        # Whether to print debug information [True/False]
 Paths: {
     "root_dir":"/home/goncalo/ML-perf/ExtractAI" ,  # Root directory for the project, where the config.yaml is located
     "wrk_dir": [

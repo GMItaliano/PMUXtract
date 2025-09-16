@@ -2,6 +2,7 @@ import os
 import yaml
 
 from ExtractAI.extractai import feature_extraction
+from ExtractAI.helper.configure import update_debug_flag_in_files
 
 def organize_paths(config_paths, multiple_dirs=False):
     setup_config_paths = {}
@@ -50,6 +51,9 @@ def main():
         extract = feature_extraction()
         for dir_name, paths in paths_config.items() if config.get("Framework", False) else [("single_dir", config["Paths"])]:
             print(f"\nProcessing directory: {dir_name}")
+            if config.get("DEBUG") is not None:
+                debug_value = config["DEBUG"]
+                update_debug_flag_in_files(os.path.join(current_dir, "ExtractAI"), debug_flag="DEBUG_FLAG", new_value=debug_value)
             extract.init_feat_extraction(paths, config["ExtractAI"])
             extract.fe_main()
 
