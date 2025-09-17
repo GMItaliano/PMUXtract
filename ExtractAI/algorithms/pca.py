@@ -8,6 +8,9 @@ from sklearn.decomposition import PCA
 
 #### Preprocessing for PCA on Timeseries Data ####
 
+EPSILON = 1e-8
+MIN_DENOMINATOR = 1e-3  # Minimum denominator to avoid division by very small numbers
+
 def pca_timeseries_preprocess(data, representative_events, logger=None):
 
     if "solo" not in data:
@@ -56,14 +59,17 @@ def pca_timeseries_preprocess(data, representative_events, logger=None):
         if scenario_filtered.isnull().any().any():
             scenario_filtered = scenario_filtered.fillna(scenario_filtered.median())
         
-        # Ensure same number of samples (truncate or pad if necessary)
         min_samples = min(len(baseline_filtered), len(scenario_filtered))
         baseline_truncated = baseline_filtered.iloc[:min_samples]
         scenario_truncated = scenario_filtered.iloc[:min_samples]
         
         # Compute relative interference impact for each time point
-        epsilon = 1e-8
-        impact_timeseries = (scenario_truncated - baseline_truncated) / (baseline_truncated + epsilon)
+        # Prevent division by very small values for numerical stability
+        denominator = baseline_truncated + EPSILON
+        denominator = denominator.mask(denominator.abs() < MIN_DENOMINATOR, np.sign(denominator) * MIN_DENOMINATOR)
+        impact_timeseries = (scenario_truncated - baseline_truncated) / denominator
+        # cap extreme impact values to avoid outliers
+        impact_timeseries = impact_timeseries.clip(lower=-1e3, upper=1e3)
         
         # Store impact data
         interference_impacts.append(impact_timeseries)
@@ -97,7 +103,6 @@ def pca_timeseries_application(raw_data_dict, representative_events, config, sel
     1. Uses raw event counts over time (preserves temporal patterns)
     2. Focuses on interference impact by computing baseline differences
     3. Identifies events most affected by interference in the time domain
-    4. 
     """
     
     # Configuration
