@@ -1,69 +1,136 @@
 # ExtractAI
 
-## Overview
+PMU event feature selection framework for embedded multicore systems. Reduces high-dimensional PMU data to essential events for performance interference analysis.
 
-**ExtractAI** is a performance analysis and feature selection framework for embedded multicore platforms. It provides a structured methodology to identify, reduce, and prioritize PMU (Performance Monitoring Unit) events based on their relevance to performance interference in mixed-criticality systems. 
-
-ExtractAI was developed to support performance analysis pipelines running atop Static Partitioning Hypervisors, such as Bao, and can operate independently of guest OSes. The framework combines hypervisor-level data collection, statistical feature augmentation, correlation-based filtering, and relevance-driven dimensionality reduction to output a compact, interpretable set of high-impact PMU events.
-
----
-
-## Motivation
-
-Modern embedded systems are increasingly composed of heterogeneous processing elements, consolidated into a single platform to meet strict SWaP-C constraints. In such systems, isolating performance-critical behavior becomes difficult due to shared resource interference (e.g., caches, memory bus, IOMMU). While PMUs offer visibility into hardware-level events, the sheer volume of available counters—and the correlations between them—make it impractical to identify meaningful signals manually.
-
-**ExtractAI addresses this problem by:**
-- Reducing the dimensionality of PMU traces without loss of relevance.
-- Selecting only the most informative events for interference detection.
-- Enabling scalable, platform-agnostic feature extraction pipelines.
-
-The result is a reusable and extensible toolset for performance modeling, system optimization, and ML-based prediction pipelines in embedded systems.
-
----
-
-## Key Components
-
-### 📊 Hypervisor-Level PMU Profiling
-- Implemented directly inside the Bao hypervisor.
-- Collects PMU event traces from each CPU core using minimal overhead.
-- Sampling frequency is user-defined (e.g., 1µs).
-- Output includes timestamps, event values, and CPU identifiers.
-
-### 🔍 Feature Extraction Pipeline
-- Parses and organizes raw profiling data by scenario, frequency, and period.
-- Discards null events and augments remaining counters with statistical descriptors (e.g., standard deviation, kurtosis, skewness).
-- Uses a correlation matrix to eliminate redundant features.
-
-### 🧠 Feature Selection Strategies
-- **MI-only**: Ranks features by their mutual information with a performance metric.
-- **SFS-only**: Applies a model-based forward selection procedure (e.g., decision tree regressor).
-- **Hybrid**: Combines MI for pruning and SFS for refined selection.
-
-### 📐 PCA-Based Ranking
-- PCA reduces the feature space and highlights key patterns.
-- Euclidean distance in PC space is used to rank events by contribution.
-- Final Top-N selection reflects events most sensitive to interference.
-
----
-
-## Example Use Cases
-
-- Identifying dominant interference sources in cache- and memory-bound workloads.
-- Generating reduced input sets for ML-based performance prediction.
-- Automating event selection in real-time monitoring pipelines.
-
----
-
-### 📦 Installation
+## Quick Start
 
 ```bash
-git clone https://github.com/<your-username>/extractai.git
+git clone https://github.com/GMItaliano/ExtractAI.git
 cd ExtractAI
+pip install -r Instructions/requirements.txt
+python run_extractai.py
 ```
-Before running the framework, navigate to the Instructions/ directory and consult the instructions.md file for detailed guidance on configuring the environment and organizing the input data
+
+## What It Does
+
+**Problem**: Embedded multicore systems generate thousands of PMU events, making performance analysis complex and time-consuming.
+
+**Solution**: ExtractAI automatically identifies the most relevant PMU events that capture performance interference patterns, reducing analysis complexity from hundreds of events to 4-8 critical ones.
+
+**Input**: CSV files with PMU event data from interference scenarios  
+**Output**: Ranked list of most relevant PMU events for performance analysis
+
+## Why ExtractAI?
+
+- **Dimensionality Reduction**: From 100+ PMU events to 4-8 essential ones
+- **Interference Detection**: Identifies events that best capture performance degradation
+- **Automation**: No manual feature selection or domain expertise required
+- **Validated Approach**: Combines statistical analysis with machine learning
+
+## Framework Architecture
+
+ExtractAI uses a 5-stage pipeline to systematically reduce PMU event dimensionality:
+
+```
+Raw PMU Data → Feature Engineering → Correlation Filtering → ML Selection → PCA Ranking → Selected Events
+```
+
+### Stage Details
+
+1. **Data Collection & Scaling**: Load interference scenario data, normalize features
+2. **Feature Engineering**: Extract statistical features (mean, std, skewness, kurtosis) from time-series PMU data
+3. **Correlation Analysis**: Remove redundant events using graph-based clustering (correlation > 0.8)
+4. **ML Feature Selection**: Apply Mutual Information and Sequential Forward Selection for relevance ranking
+5. **PCA Analysis**: Final ranking based on principal component contribution weights
+
+### Key Algorithms
+
+- **Mutual Information**: Measures non-linear dependencies between PMU events and performance
+- **Sequential Forward Selection**: Greedy algorithm for optimal feature subset selection
+- **Graph Clustering**: Groups correlated events to eliminate redundancy
+- **PCA Weighting**: Ranks events by their contribution to variance explanation
+
+## Key Features
+
+- **Automated Feature Selection**: MI, SFS, and PCA-based ranking
+- **Correlation Analysis**: Removes redundant events using graph clustering  
+- **Multi-benchmark Support**: Process multiple datasets simultaneously
+- **Configurable Pipeline**: YAML-based configuration system
+
+## Configuration
+
+Edit `config.yaml`:
+
+```yaml
+Framework: True  # Process multiple directories
+Paths:
+  root_dir: "/path/to/ExtractAI"
+  wrk_dir: ["/data/benchmark1", "/data/benchmark2"]
+  
+ExtractAI:
+  corr_threshold: 0.80           # Correlation threshold
+  machine_learning:
+    use_sfs: True                # Sequential Forward Selection
+    sfs_feats: 4                 # Number of features to select
+  pca:
+    pca_feats: 4                 # PCA components
+    pca_ev_extract: 8            # Top events to extract
+```
+
+## Installation
+
 ```bash
-cd Instructions
-less instructions.md
+git clone https://github.com/GMItaliano/ExtractAI.git
+cd ExtractAI
+pip install -r Instructions/requirements.txt
 ```
-Make sure to prepare the config.yaml file and structure your profiling data accordingly before proceeding.
+
+**Prerequisites**: Python 3.8+, 1GB RAM
+
+## Usage
+
+1. **Setup**: Configure `config.yaml` with your data paths
+2. **Run**: `python run_extractai.py`
+3. **Results**: Check `results/` directory for outputs
+
+### Input Data Format
+```
+data/
+├── benchmark_name/
+│   ├── solo_sum.csv           # Baseline performance
+│   ├── interf_*_sum.csv       # Interference scenarios
+│   └── ...
+```
+
+### Output Files
+```
+results/
+├── benchmark_complete_selected_evs.csv  # Final selected events
+├── benchmark_feature_extract.json       # Complete results
+├── plots/                               # Correlation heatmaps
+└── logs/                               # Execution logs
+```
+
+## Project Structure
+
+```
+ExtractAI/
+├── ExtractAI/                   # Core framework
+│   ├── extractai.py            # Main pipeline
+│   ├── data_feats.py           # Feature engineering
+│   ├── algorithms/             # ML algorithms (MI, SFS, PCA)
+│   └── helper/                 # Utilities and plotting
+├── Instructions/               # Documentation
+├── config.yaml                # Configuration
+├── run_extractai.py           # Entry point
+└── results/                   # Generated outputs
+```
+
+## Documentation
+
+- **Instructions/instructions.md**: Detailed configuration guide
+- **Instructions/normalization_analysis.md**: Normalization strategy analysis
+- **Generated plots**: Correlation heatmaps and event graphs in `results/plots/`
+
+For advanced configuration and troubleshooting, see `Instructions/instructions.md`.
 
