@@ -1,53 +1,53 @@
-# ExtractAI Setup Instructions
+# ExtractAI Configuration Guide
 
-This guide provides detailed instructions for configuring and running the ExtractAI feature extraction framework. The framework uses a configuration-driven design to ensure modularity and adaptability across different workloads, sampling setups, and feature configurations.
+## Quick Setup
 
-## Prerequisites
-
-- Python 3.8 or higher
-- Git (for cloning the repository)
-
-## Installation
-
-### Step 1: Clone the Repository
 ```bash
 git clone https://github.com/GMItaliano/ExtractAI.git
 cd ExtractAI
-```
-
-### Step 2: Install Dependencies
-```bash
-# Install all required packages from requirements.txt
 pip install -r Instructions/requirements.txt
+python run_extractai.py
 ```
 
-Alternatively, you can install dependencies manually:
-```bash
-pip install numpy>=1.21.0 pandas>=1.3.0 scipy>=1.7.0 scikit-learn>=1.0.0 matplotlib>=3.5.0 seaborn>=0.11.0 networkx>=2.6.0 PyYAML>=5.4.0
+## Configuration File
+
+Edit `config.yaml` to configure paths and parameters:
+
+```yaml
+Framework: True  # Process multiple directories
+DEBUG: False     # Enable debug output
+
+Paths:
+  root_dir: "/path/to/ExtractAI"
+  wrk_dir: ["/data/bench1", "/data/bench2"]  # List for multiple benchmarks
+  res_dir: ""  # Auto-generated if empty
+
+ExtractAI:
+  clean_files: True
+  use_expanded_feats: False               # Extended statistical features
+  normalization_method: "None"           # "None", "partial", "total"
+  extract_high_variance_events: True
+  events_variance_tolerance: 0.05
+  
+  CorrelationAnalysis:
+    corr_threshold: 0.80                  # Correlation threshold (0.7-0.9)
+    corr_method: "spearman"               # "spearman" or "pearson"
+    grouping_method: "complete"
+    k_mutual: 4
+    
+  machine_learning:
+    use_mi: True                          # Mutual Information
+    use_sfs: True                         # Sequential Forward Selection
+    mi_feats: 8                           # MI feature count
+    sfs_feats: 4                          # SFS feature count
+    
+  pca:
+    pca_type: "timeseries"                # PCA type
+    workload_impact: True
+    pca_feats: 4                          # Number of components
+    pca_threshold: 0.98                   # Variance threshold
+    pca_ev_extract: 8                     # Events to extract
 ```
-
-### Step 3: Verify Installation
-```bash
-# Test the framework
-python -c "from ExtractAI.extractai import feature_extraction; print('ExtractAI installed successfully!')"
-```
-
-> **Note**: The `requirements.txt` file includes all necessary dependencies:
-> - Core libraries: numpy, pandas, scipy
-> - Machine learning: scikit-learn  
-> - Visualization: matplotlib, seaborn
-> - Graph analysis: networkx
-> - Configuration: PyYAML
-> 
-> See `Instructions/requirements.txt` for complete version specifications.
-
-## Getting Started
-
-After successful installation, follow these steps to run your first feature extraction:
-
-### Quick Test Run
-```bash
-# Navigate to ExtractAI directory
 cd ExtractAI
 
 # Create a basic config file
@@ -67,137 +67,40 @@ ExtractAI:
   pca:
     use_pca: True
     pca_feats: 3
-EOF
+## Input Data Structure
 
-# Run the framework
+**Required Files**: CSV files with PMU event data
+
+```
+benchmark_directory/
+├── solo_sum.csv              # Baseline performance (no interference)
+├── interf_cc_2_6_sum.csv     # Interference scenario 1
+├── interf_cc_3_5_sum.csv     # Interference scenario 2
+└── ...                       # Additional interference scenarios
+```
+
+**CSV Format**: Columns = PMU events, Rows = time samples
+
+## Running the Framework
+
+### Single Benchmark
+```yaml
+Framework: False
+Paths:
+  wrk_dir: "/data/benchmark_name"
+```
+
+### Multiple Benchmarks
+```yaml
+Framework: True
+Paths:
+  wrk_dir: ["/data/bench1", "/data/bench2", "/data/bench3"]
+```
+
+### Execution
+```bash
 python run_extractai.py
 ```
-
-### Expected Output
-After successful execution, you'll find:
-- `results/plots/` - Correlation matrices and event graphs
-- `results/logs/` - Detailed execution logs
-- `results/*.json` - Feature extraction results
-- `results/*.csv` - Processed event data
-
-> **Next Steps**: Read the sections below for detailed configuration and data organization requirements.
-
-## 1. Configure the Framework
-
-### Configuration Methods
-
-You can configure ExtractAI in two ways:
-
-#### Option A: YAML Configuration File (Recommended)
-Create a `config.yaml` file in the same directory as `run_extractai.py`:
-
-```yaml
-Paths:
-  framework: True                          # Enable framework mode
-  root_dir: /path/to/ExtractAI            # Root directory of ExtractAI
-  wrk_dir: /path/to/organized_data        # Input data directory
-  res_dir: /path/to/results               # Output directory (optional)
-
-ExtractAI:
-  clean_files: True                       # Clean previous results
-  use_expanded_feats: False               # Use extended statistical features
-  corr_threshold: 0.9                     # Correlation threshold for event grouping
-  corr_method: "spearman"                 # Correlation method (spearman/pearson)
-  normalization_method: "partial"        # Scaling strategy (total/partial/none)
-
-  machine_learning:
-    use_mi: False                         # Enable Mutual Information
-    use_sfs: True                         # Enable Sequential Forward Selection
-    mi_feats: 4                           # Features to select with MI
-    sfs_feats: 7                          # Features to select with SFS
-
-  pca:
-    use_pca: True                         # Enable PCA analysis
-    pca_feats: 5                          # Number of principal components
-    pca_threshold: 0.9                    # Cumulative variance threshold
-    pca_ev_extract: 8                     # Top events to extract from PCA
-```
-
-#### Option B: Direct Python Configuration
-You can also configure directly in your Python script:
-
-```python
-from ExtractAI.extractai import feature_extraction
-
-paths = {
-    "framework": True,
-    "root_dir": "/path/to/ExtractAI",
-    "wrk_dir": "/path/to/organized_data/benchmark_name",
-    "res_dir": "/path/to/results"  # Optional
-}
-
-config = {
-    "clean_files": True,
-    "use_expanded_feats": False,
-    "corr_threshold": 0.9,
-    "corr_method": "spearman",
-    "normalization_method": "partial",
-    "machine_learning": {
-        "use_mi": False,
-        "use_sfs": True,
-        "mi_feats": 4,
-        "sfs_feats": 7,
-    },
-    "pca": {
-        "use_pca": True,
-        "pca_feats": 5,
-        "pca_threshold": 0.9,
-        "pca_ev_extract": 8
-    }
-}
-
-# Initialize and run
-fe = feature_extraction()
-fe.init_feat_extraction(paths, config)
-fe.fe_main()
-```
-
-### Configuration Parameters Explained
-
-#### Path Configuration
-- `framework`: Set to `True` when using the full ExtractAI framework structure
-- `root_dir`: Absolute path to ExtractAI root directory
-- `wrk_dir`: Directory containing organized input data (must be absolute path)
-- `res_dir`: Output directory (defaults to `ExtractAI/results` if not specified)
-
-#### Normalization Strategy
-- `normalization_method`: Data scaling approach (`"total"`, `"partial"`, or `"none"`)
-  - **Recommended**: `"total"` - applies scaling before correlation analysis
-  - **Alternative**: `"none"` - for exploratory analysis or similar-scale events  
-  - **Avoid**: `"partial"` - poor variance distribution in most cases
-  - **📊 See detailed analysis**: [normalization_analysis.md](normalization_analysis.md)
-  - **🔬 Analysis tools**: [analysis_scripts/](analysis_scripts/) - Python scripts for empirical evaluation
-
-#### Processing Configuration
-- `clean_files`: Remove previous results before processing
-- `use_expanded_feats`: Enable extended statistical features (22 features vs 12 basic)
-- `corr_threshold`: Correlation threshold for grouping similar events (0.0-1.0)
-- `corr_method`: Statistical correlation method (`"spearman"` or `"pearson"`)
-
-#### Machine Learning Configuration
-- `use_mi`: Enable Mutual Information feature selection
-- `use_sfs`: Enable Sequential Forward Selection
-- `mi_feats`: Number of features to retain with MI (if enabled)
-- `sfs_feats`: Number of features to retain with SFS (if enabled)
-
-#### PCA Configuration
-- `use_pca`: Enable Principal Component Analysis
-- `pca_feats`: Maximum number of principal components to compute
-- `pca_threshold`: Cumulative variance threshold (0.0-1.0)
-- `pca_ev_extract`: Number of top events to extract based on PCA contribution
-
-## 2. Organize Input Data
-
-### Data Structure Requirements
-
-ExtractAI expects organized CSV files containing PMU event data. The framework can work with different directory structures:
-
-#### Option A: Direct Benchmark Directory (Recommended)
 Point `wrk_dir` directly to the benchmark directory containing CSV files:
 
 ```
@@ -344,107 +247,69 @@ results/
 └── [benchmark]_[method]_feature_extract.json # Final extraction results
 ```
 
-### Monitoring Progress
+## Output Files
 
-The framework provides detailed logging:
+### Main Results
+- `benchmark_complete_selected_evs.csv`: Final selected events with rankings
+- `benchmark_feature_extract.json`: Complete analysis results
+- `results/plots/`: Correlation heatmaps and event graphs
+- `results/logs/`: Detailed execution logs
 
-- **Console output**: Real-time progress and key results
-- **Log files**: Complete execution details in `results/logs/`
-- **Error handling**: Descriptive error messages for troubleshooting
-
-### Common Issues and Solutions
-
-1. **Missing files**: Ensure CSV files exist in `wrk_dir` and follow naming conventions
-2. **Path errors**: Use absolute paths in configuration
-3. **Memory issues**: Reduce `pca_feats` or enable `clean_files` for large datasets
-4. **No events selected**: Lower `corr_threshold` or check data quality
-
-No additional manual configuration is required beyond the initial setup. All behavior is controlled via the configuration parameters.
-
-## 4. Understanding the Output
-
-### Feature Extraction Results
-
-The main output file `[benchmark]_[method]_feature_extract.json` contains:
-
+### Key JSON Fields
 ```json
 {
-  "representative_events": [
-    "CPU_CYCLES",
-    "INST_RETIRED",
-    "CACHE_MISSES"
-  ],
-  "ml_feat_indices": [0, 3, 7, 9],
-  "ml_feat_names": [
-    "ev_value",
-    "ev_min", 
-    "ev_variance",
-    "ev_median"
-  ],
-  "pca_explained_var": [0.45, 0.23, 0.15, 0.10],
-  "pca_top_events": [
-    {"ev_name": "CPU_CYCLES", "frequency": 8, "avg_contribution": 0.89},
-    {"ev_name": "CACHE_MISSES", "frequency": 6, "avg_contribution": 0.72}
-  ]
+  "representative_events": ["CPU_CYCLES", "CACHE_MISSES"],
+  "ml_feat_indices": [0, 3, 7],
+  "pca_top_events": [{"ev_name": "CPU_CYCLES", "frequency": 8}],
+  "pca_explained_var": [0.45, 0.23, 0.15]
 }
 ```
 
-### Statistical Features
+## Statistical Features
 
-When `use_expanded_feats: False` (default), the framework computes:
-- `ev_value`: Original event value
-- `ev_mean`: Mean across samples
-- `ev_variance`: Variance across samples
-- `ev_std_dev`: Standard deviation
-- `ev_min`, `ev_max`: Minimum and maximum values
-- `ev_median`: Median value
-- `ev_skewness`: Distribution skewness
-- `ev_kurtosis`: Distribution kurtosis
-- `ev_IQR`: Interquartile range
+**Basic Features** (default): mean, variance, std_dev, min, max, median, skewness, kurtosis, IQR
 
-When `use_expanded_feats: True`, additional features include:
-- `ev_mode`: Mode of distribution
-- `ev_range`: Maximum - minimum
-- `ev_mad`: Median absolute deviation
-- `ev_cv`: Coefficient of variation
-- `ev_q1`, `ev_q3`: First and third quartiles
-- `ev_p10`, `ev_p90`: 10th and 90th percentiles
-- `ev_geometric_mean`: Geometric mean
-- `ev_harmonic_mean`: Harmonic mean
+**Expanded Features** (`use_expanded_feats: True`): + geometric_mean, harmonic_mean, percentiles, coefficient of variation
 
-### Visualization Outputs
+## Troubleshooting
 
-1. **Correlation Heatmap**: Shows relationships between events
-2. **Event Graph**: Network visualization of event clusters
-3. **PCA Plots**: Principal component analysis results
+| Issue | Solution |
+|-------|----------|
+| Missing files | Check CSV files in `wrk_dir`, verify naming |
+| Path errors | Use absolute paths in config |
+| Memory issues | Reduce `pca_feats`, enable `clean_files` |
+| No events selected | Lower `corr_threshold`, check data quality |
 
-## 5. Advanced Configuration Examples
+## Configuration Examples
 
-### Memory-Intensive Workloads
+### High-Performance Analysis
 ```yaml
 ExtractAI:
-  corr_threshold: 0.85          # Stricter correlation
-  use_expanded_feats: True      # All statistical features
-  normalization_method: "total" # Early scaling
-  
+  corr_threshold: 0.85
+  use_expanded_feats: True
   machine_learning:
-    use_mi: True               # Enable hybrid selection
+    use_mi: True
     use_sfs: True
-    mi_feats: 6               # More features for MI
-    sfs_feats: 4              # Refined SFS selection
-    
+    mi_feats: 6
+    sfs_feats: 4
   pca:
-    pca_feats: 8              # More components
-    pca_threshold: 0.95       # Higher variance retention
-    pca_ev_extract: 12        # More top events
+    pca_feats: 8
+    pca_threshold: 0.95
 ```
 
-### CPU-Bound Workloads
+### Quick Analysis
 ```yaml
 ExtractAI:
-  corr_threshold: 0.95          # Very strict correlation
-  use_expanded_feats: False     # Basic features only
-  normalization_method: "partial"
+  corr_threshold: 0.90
+  use_expanded_feats: False
+  machine_learning:
+    use_sfs: True
+    sfs_feats: 3
+  pca:
+    pca_feats: 3
+```
+
+For detailed normalization analysis, see `normalization_analysis.md`.
   
   machine_learning:
     use_mi: False
@@ -487,17 +352,7 @@ ExtractAI:
    - Solution: Check file extensions and naming conventions
    - Ensure files follow required format
 
-3. **"Insufficient data for analysis"**
-   - Solution: Lower `corr_threshold` or verify data quality
-   - Check that events have non-zero values
 
-4. **Memory errors with large datasets**
-   - Solution: Enable `clean_files`, reduce `pca_feats`
-   - Process smaller subsets of data
-
-5. **No representative events selected**
-   - Solution: Lower correlation threshold
-   - Check if baseline (`solo`) scenario exists
 
 ### Performance Optimization
 
