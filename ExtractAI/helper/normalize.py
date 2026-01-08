@@ -16,7 +16,7 @@ def apply_normalization(data):
     Returns:
         Dictionary with normalized DataFrames
     """
-    scale = RobustScaler()
+    scale = StandardScaler()
     scaled_data = {}
     
     for scenario, scenario_data in data.items():
