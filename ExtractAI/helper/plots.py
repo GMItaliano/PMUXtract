@@ -173,7 +173,7 @@ def plot_pca_biplot(scores_2d: pd.DataFrame, loadings_2d: pd.DataFrame, out_dir:
 
 # --------------------------- Network graph --------------------------
 
-def visualize_event_graph_to_file(similar_pairs, importance_df, representatives=None, file_path='.', scaled=None):
+def visualize_event_graph_to_file(similar_pairs, importance_df, bench: str, representatives=None, file_path='.', scaled=None):
     os.makedirs(file_path, exist_ok=True)
     tag = _tag_from_scaled(scaled)
     
@@ -227,7 +227,7 @@ def visualize_event_graph_to_file(similar_pairs, importance_df, representatives=
     plt.axis('off')
     plt.tight_layout()
     
-    outfile = os.path.join(file_path, f"nx_event_graph{('_'+tag) if tag else ''}.png")
+    outfile = os.path.join(file_path, f"{bench}_nx_event_graph{('_'+tag) if tag else ''}.png")
     plt.savefig(outfile, dpi=300)
     plt.close()
     print(f"[PLOTS] Graph saved: {outfile}")

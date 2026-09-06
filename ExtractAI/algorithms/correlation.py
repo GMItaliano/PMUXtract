@@ -242,6 +242,7 @@ class CorrelationAnalyzer:
         plots.visualize_event_graph_to_file(
             similar_pairs,
             importance_df,
+            self.bench_name,
             representatives,
             file_path=self.plot_path,
             scaled=scaled

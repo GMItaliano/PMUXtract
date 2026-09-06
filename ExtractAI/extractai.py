@@ -621,7 +621,7 @@ class feature_extraction:
         # Apply PCA to the filtered data with features augmented
         if pca_method == "features":
             # Apply PCA using the feature-augmented data
-            _, pca_explained_var, _, pca_top_events = self.pca_feats_application(data_complete, selected_feats=filt_stats_name)
+            _, pca_explained_var, _, pca_top_events = self.pca_feats_application(data_complete, selected_feats=filt_stats_index)
         else:
             # Guarantee that both datasets have the same events
             ml_evs = data_complete["ev_name"].unique().tolist()

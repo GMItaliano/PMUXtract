@@ -22,8 +22,8 @@ def organize_paths(config_paths, multiple_dirs=False):
             curr_res_dir = config_paths["res_dir"][i] if i < res_dir_size else possible_res_dir
 
             setup_config_paths[curr_wrk_dir_name] = {"wrk_dir": curr_wrk_dir,
-                                                     "root_dir": root_dir,
-                                             "res_dir": curr_res_dir}
+                                                    "root_dir": root_dir,
+                                                    "res_dir": curr_res_dir}
         return setup_config_paths
 
 
