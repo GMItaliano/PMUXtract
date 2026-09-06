@@ -1,5 +1,5 @@
 Framework: True     # Whether to use multiple directories for work files use [True/False] and write the wrk_dir as a list of directories
-DEBUG: False        # Whether to print debug information [True/False]
+DEBUG: True         # Whether to print debug information [True/False]
 Paths: {
     "root_dir":"/home/goncalo/ML-perf/ExtractAI" ,  # Root directory for the project, where the config.yaml is located
     "wrk_dir": [
@@ -22,21 +22,21 @@ ExtractAI:
     "use_expanded_feats": False                     # Use expanded features
     "normalization_method": "None"
     "extract_high_variance_events": True            # Enable high-variance event extraction
-    "events_variance_tolerance": 0.05               # Threshold for feature variance (0.0-1.0)
+    "events_variance_tolerance": 0.03               # Threshold for feature variance (0.0-1.0)
     "CorrelationAnalysis":                          # Correlation Analysis setup
         "corr_threshold": 0.80                      # Correlation threshold
         "corr_method" : "spearman"
         "grouping_method": "complete"               # Grouping method for hierarchical clustering  
-        "k_mutual": 4
+        "k_mutual": 6
     "machine_learning":                             # SFS and MI setup
         "use_mi": True                              # Enable MI
         "use_sfs": True                             # Enable SFS
         "mi_feats": 8                               # How many features to reduce to in MI
-        "sfs_feats": 4                              # How many features to reduce to in SFS
+        "sfs_feats": 6                              # How many features to reduce to in SFS
 
-    "pca": 
-        "pca_type": "timeseries"                    # Enable PCA
+    "pca":
+        "pca_type": "features"                      # Enable PCA - features/timeseries
         "workload_impact": True                     # Enable workload impact analysis
-        "pca_feats": 4                              # How many features to use in PCA
-        "pca_threshold": 0.98                       # PCA threshold
+        "pca_feats": 6                              # How many features to use in PCA
+        "pca_threshold": 0.90                       # PCA threshold
         "pca_ev_extract": 8                         # How many events to extract in PCA
