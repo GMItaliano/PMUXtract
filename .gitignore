@@ -4,3 +4,6 @@ ExtractAI/helper/__pycache__
 arch/arm/__pycache__
 Storage/*
 results/*
+.DS_Store
+__pycache__/
+*.pyc
