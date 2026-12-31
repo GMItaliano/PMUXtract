@@ -67,10 +67,7 @@ class feature_extraction:
         self.main_dir = paths["root_dir"]
         self.wrk_dir = paths["wrk_dir"]
 
-        if os.path.exists(paths["res_dir"]):
-            self.res_dir = paths["res_dir"]
-        else:
-            self.res_dir = os.path.join(self.main_dir, "ExtractAI/results")
+        self.res_dir = paths.get("res_dir") or os.path.join(self.main_dir, "ExtractAI/results")
         self.plot_path = os.path.join(self.res_dir, "plots") 
 
 
@@ -101,8 +98,7 @@ class feature_extraction:
         write_mode = 'w+' if file_exists else 'w'
         with open(out_file, write_mode, newline='') as csvfile:
             writer = csv.DictWriter(csvfile, fieldnames=self.field_names)
-            if not file_exists:
-                writer.writeheader()
+            writer.writeheader()
             writer.writerows(new_data)
 
 
@@ -160,10 +156,9 @@ class feature_extraction:
             
             return explained_var, top_evs
             
-        except Exception as e:
-            print(f"[FE] ❌ Error in timeseries PCA: {e}")
-            logging.error(f"Timeseries PCA failed: {e}")
-            return None
+        except Exception:
+            logging.exception("Timeseries PCA failed")
+            raise
 
 #####################
 ### Main Function ###
@@ -541,12 +536,15 @@ class feature_extraction:
         workload_name = os.path.basename(os.path.dirname(self.wrk_dir))
         bench_name = os.path.basename(self.wrk_dir)
 
-        # Remove the results dir to work correctly
-        if self.fe_config["clean_files"]:
-            if os.path.exists(self.res_dir):
-                print(f"[FE] ❗ Deleting {self.res_dir} ❗")
-                shutil.rmtree(self.res_dir)
-                os.makedirs(self.res_dir, exist_ok=True)
+        # Existing outputs are retained. The input and result trees must not
+        # overlap, since output files are not valid input traces.
+        input_dir = os.path.realpath(self.wrk_dir)
+        result_dir = os.path.realpath(self.res_dir)
+        if not os.path.isdir(input_dir):
+            raise ValueError(f"Input directory does not exist: {self.wrk_dir}")
+        if os.path.commonpath([input_dir, result_dir]) in (input_dir, result_dir):
+            raise ValueError("Input and result directories must not overlap")
+        os.makedirs(result_dir, exist_ok=True)
 
         log_dir = os.path.join(self.res_dir, "logs")
         logging = setup_logging(log_dir)
@@ -621,7 +619,7 @@ class feature_extraction:
         # Apply PCA to the filtered data with features augmented
         if pca_method == "features":
             # Apply PCA using the feature-augmented data
-            _, pca_explained_var, _, pca_top_events = self.pca_feats_application(data_complete, selected_feats=filt_stats_name)
+            _, pca_explained_var, _, pca_top_events = self.pca_feats_application(data_complete, selected_feats=filt_stats_index)
         else:
             # Guarantee that both datasets have the same events
             ml_evs = data_complete["ev_name"].unique().tolist()
