@@ -8,6 +8,9 @@ from sklearn.decomposition import PCA
 
 #### Preprocessing for PCA on Timeseries Data ####
 
+EPSILON = 1e-8
+MIN_DENOMINATOR = 1e-3  # Minimum denominator to avoid division by very small numbers
+
 def pca_timeseries_preprocess(data, representative_events, logger=None):
 
     if "solo" not in data:
@@ -56,14 +59,17 @@ def pca_timeseries_preprocess(data, representative_events, logger=None):
         if scenario_filtered.isnull().any().any():
             scenario_filtered = scenario_filtered.fillna(scenario_filtered.median())
         
-        # Ensure same number of samples (truncate or pad if necessary)
         min_samples = min(len(baseline_filtered), len(scenario_filtered))
         baseline_truncated = baseline_filtered.iloc[:min_samples]
         scenario_truncated = scenario_filtered.iloc[:min_samples]
         
         # Compute relative interference impact for each time point
-        epsilon = 1e-8
-        impact_timeseries = (scenario_truncated - baseline_truncated) / (baseline_truncated + epsilon)
+        # Prevent division by very small values for numerical stability
+        denominator = baseline_truncated + EPSILON
+        denominator = denominator.mask(denominator.abs() < MIN_DENOMINATOR, np.sign(denominator) * MIN_DENOMINATOR)
+        impact_timeseries = (scenario_truncated - baseline_truncated) / denominator
+        # cap extreme impact values to avoid outliers
+        impact_timeseries = impact_timeseries.clip(lower=-1e3, upper=1e3)
         
         # Store impact data
         interference_impacts.append(impact_timeseries)
@@ -97,7 +103,6 @@ def pca_timeseries_application(raw_data_dict, representative_events, config, sel
     1. Uses raw event counts over time (preserves temporal patterns)
     2. Focuses on interference impact by computing baseline differences
     3. Identifies events most affected by interference in the time domain
-    4. 
     """
     
     # Configuration
@@ -128,11 +133,15 @@ def pca_timeseries_application(raw_data_dict, representative_events, config, sel
     
     # Determine number of components to retain based on threshold
     cumulative_variance = np.cumsum(explained_variance)
-    n_components_retain = np.argmax(cumulative_variance >= pca_threshold) + 1
+    reached = np.flatnonzero(cumulative_variance >= pca_threshold)
+    n_components_retain = int(reached[0] + 1) if reached.size else len(explained_variance)
+    if not reached.size:
+        print(f"[PCA-TS] Requested variance {pca_threshold:.1%} was not reached; "
+              f"retaining all fitted components ({cumulative_variance[-1]:.1%}).")
     
     print(f"[PCA-TS] Explained variance: {explained_variance[:n_components_retain]}")
     print(f"[PCA-TS] Cumulative variance: {cumulative_variance[:n_components_retain]}")
-    print(f"[PCA-TS] Retaining {n_components_retain} components for {pca_threshold:.1%} variance")
+    print(f"[PCA-TS] Retaining {n_components_retain} components explaining {cumulative_variance[n_components_retain - 1]:.1%} variance")
     
     # Create loading scores (feature importance)
     component_names = [f"PC{i+1}" for i in range(n_components)]
@@ -146,27 +155,17 @@ def pca_timeseries_application(raw_data_dict, representative_events, config, sel
         # If workload impact analysis is enabled, compute interference impact
         logger.info("[PCA-TS] Analyzing workload impact on interference events")
 
-        # CREATE DF_PCA_RESULT WITH SAME STRUCTURE AS PCA_FEATS_APPLICATION
-        # Step 1: Create the base DataFrame with PCA components (only retained components)
-        df_pca_result = pd.DataFrame(transformed_data[:, :n_components_retain], 
-                                    columns=component_names[:n_components_retain])
-        
-        # Step 2: Add scenario information using scenario_labels
-        df_pca_result["scenario"] = scenario_labels
-        
-        # Step 3: Create event names by cycling through available_events (columns from combined_impact_df)
-        n_samples = len(df_pca_result)
-        n_events = len(available_events)
-        event_names = [available_events[i % n_events] for i in range(n_samples)]
-        df_pca_result["ev_name"] = event_names
-        
-        print(f"[PCA-TS] Created df_pca_result for workload impact analysis:")
-        print(f"[PCA-TS] Shape: {df_pca_result.shape}")
-        print(f"[PCA-TS] Columns: {list(df_pca_result.columns)}")
-        print(f"[PCA-TS] Structure: {component_names[:n_components_retain]} + ['scenario', 'ev_name']")
-
-        # Guarantee feats_data and df_pca_result have compatible event names
-        
+        # Each row represents an event in a scenario. PCA loadings are indexed
+        # by event, whereas transformed scores are indexed by observation.
+        retained_columns = component_names[:n_components_retain]
+        event_loadings = loading_scores[retained_columns].copy()
+        event_loadings["ev_name"] = event_loadings.index
+        scenario_frames = []
+        for scenario in dict.fromkeys(scenario_labels):
+            frame = event_loadings.copy()
+            frame["scenario"] = scenario
+            scenario_frames.append(frame)
+        df_pca_result = pd.concat(scenario_frames, ignore_index=True)
 
         top_interference_events = pca_workload_impact_events(
             df_pca_result,  # Now includes scenario and ev_name columns like pca_feats_application
@@ -240,16 +239,17 @@ def pca_feats_application(data, selected_feats, config, logger=None):
     transformed = pca.fit_transform(pca_input)
     explained_var = pca.explained_variance_ratio_
 
-    result_list = []
-    pcs_count = 0
-    current_sum = 0
-    for value in explained_var:  
-        if current_sum + value >= pca_threshold:
-            pcs_count += 1
-            break  # Exit the loop when the limit is exceeded
-        pcs_count += 1
-        current_sum += value
-        result_list.append(value)
+    cumulative_variance = np.cumsum(explained_var)
+    reached = np.flatnonzero(cumulative_variance >= pca_threshold)
+    pcs_count = int(reached[0] + 1) if reached.size else len(explained_var)
+    if not reached.size:
+        logger.warning(
+            "Requested PCA variance %.1f%% was not reached; retaining %d components explaining %.1f%%",
+            pca_threshold * 100, pcs_count, cumulative_variance[-1] * 100,
+        )
+    else:
+        logger.info("Retaining %d components explaining %.1f%% variance",
+                    pcs_count, cumulative_variance[pcs_count - 1] * 100)
     
     column_names = [f"PC{i+1}" for i in range(n_components)]
     transformed_filt = transformed[:, :pcs_count] # Filter the transformed data

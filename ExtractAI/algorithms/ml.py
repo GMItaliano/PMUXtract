@@ -1,11 +1,10 @@
 from sklearn.feature_selection import mutual_info_regression
-from sklearn.model_selection import cross_val_score, KFold
+from sklearn.model_selection import cross_val_score, KFold, GroupKFold
 
 import numpy as np
 import pandas as pd
 
 from sklearn.feature_selection import SequentialFeatureSelector
-from sklearn.neighbors import KNeighborsClassifier
 from sklearn.tree import DecisionTreeRegressor, ExtraTreeRegressor
 from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor, HistGradientBoostingRegressor, ExtraTreesRegressor
 from sklearn.linear_model import LinearRegression
@@ -17,8 +16,8 @@ try:
 except Exception:
     from helper import plots
 
-debug_flag = True
-LOW_VAR_THRESHOLD = 0.01    # Features with variance below this are removed
+debug_flag = False
+LOW_VAR_THRESHOLD = 0.05    # Final-experiment low-variance threshold
 MIN_MI_FEATURES = 4         # Minimum features to select with MI
 MIN_SFS_FEATURES = 2        # Minimum features to select with SFS
 
@@ -31,7 +30,6 @@ def _estimators(estimator):
         "Gradient_Boosting_regressor": GradientBoostingRegressor(n_estimators=100, learning_rate=0.1, max_depth=5, random_state=42),
         "Hist_Gradient_Boosting_regressor": HistGradientBoostingRegressor(max_depth=5, max_iter=300, learning_rate=0.05, l2_regularization=0.1, random_state=42),
         "Extra_Trees_regressor": ExtraTreesRegressor(n_estimators=100, max_depth=5, random_state=42),
-        "KNN_regressor": KNeighborsClassifier(n_neighbors=5)
     }
 
     return estimators.get(estimator, None) if estimator else estimators 
@@ -93,7 +91,8 @@ def sfs_application(
     cv: int = 5,
     out_dir: str = None,
     bench_name: str = None,
-    estimator_name: str = None
+    estimator_name: str = None,
+    groups=None,
 ):
     if data.shape[1] < n_features_to_select:
         print(f"[FE] Warning: requested {n_features_to_select} but only {data.shape[1]} features available")
@@ -113,7 +112,13 @@ def sfs_application(
     history = []
 
     # CV splitter (deterministic)
-    splitter = KFold(n_splits=cv, shuffle=True, random_state=42)
+    if groups is None:
+        splitter = KFold(n_splits=cv, shuffle=True, random_state=42)
+    else:
+        n_groups = len(np.unique(groups))
+        if n_groups < 2:
+            raise ValueError("SFS requires at least two scenario groups")
+        splitter = GroupKFold(n_splits=min(cv, n_groups))
 
     for k in range(1, n_features_to_select + 1):
         best_feat, best_score = None, -np.inf
@@ -121,7 +126,7 @@ def sfs_application(
             cols = selected + [feat]
             Xk = data[cols].values
             # R² can be negative; that's fine—use as is for comparison
-            scores = cross_val_score(estimator, Xk, target, scoring="r2", cv=splitter, n_jobs=None)
+            scores = cross_val_score(estimator, Xk, target, scoring="r2", cv=splitter, groups=groups, n_jobs=None)
             score = float(np.mean(scores))
             if score > best_score:
                 best_score = score
@@ -200,6 +205,7 @@ def ml_combined(
     n_features_to_select=None,
     out_dir: str = None,
     bench_name: str = None,
+    groups=None,
 ):
     """
     MI -> SFS, with plots generated at each step when out_dir & bench_name are provided.
@@ -220,7 +226,7 @@ def ml_combined(
 
     final_data, sfs_rel_idx, _hist = sfs_application(
         mi_data, target, n_features_to_select=sfs_feats,
-        out_dir=out_dir, bench_name=bench_name
+        out_dir=out_dir, bench_name=bench_name, groups=groups
     )
     
     final_indices = [mi_indices[i] for i in sfs_rel_idx]
@@ -281,7 +287,7 @@ def apply_ml_relevant_features(
     target = np.asarray(impacts, dtype=float)
 
     metadata_cols = ["scenario", "ev_name", "ev_number"]
-    feature_cols = [c for c in df_interf_valid.columns if c not in metadata_cols]
+    feature_cols = [c for c in df_interf_valid.columns if c not in metadata_cols and c != baseline_metric]
     X = df_interf_valid[feature_cols].copy()
     Y_meta = df_interf_valid[metadata_cols].copy()
 
@@ -325,7 +331,8 @@ def apply_ml_relevant_features(
             end_X, end_idx = ml_combined(
                 X, target,
                 n_features_to_select=[mi_feats, sfs_feats],
-                out_dir=out_dir, bench_name=bench_name
+                out_dir=out_dir, bench_name=bench_name,
+                groups=df_interf_valid["scenario"].to_numpy()
             )
         elif use_mi:
             mi_feats = config.get("mi_feats", base_feats)
@@ -337,7 +344,8 @@ def apply_ml_relevant_features(
             sfs_feats = config.get("sfs_feats", base_feats)
             end_X, end_idx, _hist = sfs_application(
                 X, target, n_features_to_select=sfs_feats,
-                out_dir=out_dir, bench_name=bench_name
+                out_dir=out_dir, bench_name=bench_name,
+                groups=df_interf_valid["scenario"].to_numpy()
             )
 
             if debug_flag:
@@ -345,11 +353,7 @@ def apply_ml_relevant_features(
                 _test_sfs_estimators(X, target, n_features_to_select=sfs_feats, out_dir=out_dir, bench_name=bench_name)
 
     except Exception as e:
-        print(f"[FE] Error in feature selection: {e}")
-        print("[FE] Falling back to variance-based selection")
-        top = X.var().nlargest(base_feats).index
-        end_idx = [X.columns.get_loc(c) for c in top]
-        end_X = X.iloc[:, end_idx]
+        raise RuntimeError(f"Feature selection failed for {bench_name}: {e}") from e
 
     filtered_stats = [X.columns[i] for i in end_idx]
 

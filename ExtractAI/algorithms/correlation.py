@@ -90,7 +90,7 @@ class CorrelationAnalyzer:
             # then convert the result into a Series (index: ev_name, value: ev_value)
             row = df.groupby("ev_name")["ev_value"].sum()
             row = row[(row != 0) & (~row.isna())] # Check if no 0 value is stored
-            rows.append(row)
+            rows.append(row.rename(itype))
 
         # Combine all rows into a DataFrame (each row = one file's measurements)
         final_df = pd.DataFrame(rows)
@@ -123,7 +123,9 @@ class CorrelationAnalyzer:
         importance = pd.DataFrame(index=events)
         
         # Get baseline (solo) values - assuming first row is solo scenario
-        baseline_values = event_data.iloc[0]  # Solo scenario should be first
+        if "solo" not in event_data.index:
+            raise ValueError("A solo scenario is required for correlation scoring")
+        baseline_values = event_data.loc["solo"]
         
         # Calculate relative differences from baseline for each scenario
         relative_differences = pd.DataFrame(index=event_data.index, columns=events)
@@ -177,7 +179,7 @@ class CorrelationAnalyzer:
         for i in range(len(events)):
             for j in range(i+1, len(events)):
                 corr_val = corr_matrix.iloc[i, j]
-                if corr_val >= threshold:
+                if abs(corr_val) >= threshold:
                     similar_pairs.append((events[i], events[j], corr_val))
 
         self.logging.info(f"=== Similar event pairs (corr > {threshold}) ===")
@@ -242,6 +244,7 @@ class CorrelationAnalyzer:
         plots.visualize_event_graph_to_file(
             similar_pairs,
             importance_df,
+            self.bench_name,
             representatives,
             file_path=self.plot_path,
             scaled=scaled
