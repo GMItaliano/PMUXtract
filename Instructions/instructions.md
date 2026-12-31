@@ -11,7 +11,7 @@ python run_extractai.py
 
 ## Configuration File
 
-Edit `config.yaml` to configure paths and parameters:
+Copy `config.yaml.example` to `config.yaml`, then edit it to configure paths and parameters:
 
 ```yaml
 Framework: True  # Process multiple directories

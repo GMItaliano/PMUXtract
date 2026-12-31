@@ -10,10 +10,11 @@ Python 3.14 was used for the current smoke test.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r Instructions/requirements.txt
+cp config.yaml.example config.yaml
 python run_extractai.py
 ```
 
-The default configuration reads the synthetic traces in `examples/clean_basicmath_small` and writes results under `results/`. These examples demonstrate the workflow and are not experimental measurements. To use your own data, set `Paths.wrk_dir` and `Paths.root_dir` in `config.yaml`. Output directories must not overlap input directories. Existing output directories are preserved, although files with the same generated names are replaced.
+The example configuration reads the synthetic traces in `examples/clean_basicmath_small` and writes results under `results/`. These examples demonstrate the workflow and are not experimental measurements. To use your own data, set `Paths.wrk_dir` and `Paths.root_dir` in `config.yaml`. Output directories must not overlap input directories. Existing output directories are preserved, although files with the same generated names are replaced.
 
 Each workload directory contains one CSV per scenario. The supported short names include `solo.csv`, `interf.csv` and `interf_cc_2_6.csv`, with optional size suffix such as `interf_cc_2_6-1024.csv`. Columns contain numeric PMU event samples. The same event columns must be available across scenarios. Input traces from separate profiling passes must be aligned before analysis.
 

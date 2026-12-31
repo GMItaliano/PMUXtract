@@ -7,3 +7,6 @@ results/*
 .DS_Store
 __pycache__/
 *.pyc
+
+# Local configuration
+config.yaml
