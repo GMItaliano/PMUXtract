@@ -4,7 +4,7 @@ import networkx as nx
 from math import ceil
 
 try:
-    from ExtractAI.helper import plots
+    from PMUXtract.helper import plots
 except Exception:
     from helper import plots
 

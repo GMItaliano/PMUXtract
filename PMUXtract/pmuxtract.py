@@ -20,13 +20,13 @@ project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 # Add the project root to sys.path
 sys.path.append(project_root)
 
-from ExtractAI import data_feats
-from ExtractAI.helper import helper
-from ExtractAI.helper import plots
-from ExtractAI.helper import normalize
-from ExtractAI.algorithms import ml as feat_reduction
-from ExtractAI.algorithms import pca
-from ExtractAI.algorithms.correlation import CorrelationAnalyzer 
+from PMUXtract import data_feats
+from PMUXtract.helper import helper
+from PMUXtract.helper import plots
+from PMUXtract.helper import normalize
+from PMUXtract.algorithms import ml as feat_reduction
+from PMUXtract.algorithms import pca
+from PMUXtract.algorithms.correlation import CorrelationAnalyzer 
 
 def setup_logging(log_dir, log_filename=None):
     os.makedirs(log_dir, exist_ok=True)
@@ -67,7 +67,7 @@ class feature_extraction:
         self.main_dir = paths["root_dir"]
         self.wrk_dir = paths["wrk_dir"]
 
-        self.res_dir = paths.get("res_dir") or os.path.join(self.main_dir, "ExtractAI/results")
+        self.res_dir = paths.get("res_dir") or os.path.join(self.main_dir, "PMUXtract/results")
         self.plot_path = os.path.join(self.res_dir, "plots") 
 
 

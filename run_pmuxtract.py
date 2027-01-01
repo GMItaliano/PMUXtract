@@ -1,7 +1,7 @@
 import os
 import yaml
 
-from ExtractAI.extractai import feature_extraction
+from PMUXtract.pmuxtract import feature_extraction
 
 def organize_paths(config_paths, multiple_dirs=False):
     setup_config_paths = {}
@@ -40,8 +40,8 @@ def main():
 
         if "Paths" not in config:
             raise KeyError("Missing required section: 'Paths'")
-        if "ExtractAI" not in config:
-            raise KeyError("Missing required section: 'ExtractAI'")
+        if "PMUXtract" not in config:
+            raise KeyError("Missing required section: 'PMUXtract'")
 
         print("Initializing Feature Extraction")
 
@@ -50,7 +50,7 @@ def main():
         extract = feature_extraction()
         for dir_name, paths in paths_config.items() if config.get("Framework", False) else [("single_dir", config["Paths"])]:
             print(f"\nProcessing directory: {dir_name}")
-            extract.init_feat_extraction(paths, config["ExtractAI"])
+            extract.init_feat_extraction(paths, config["PMUXtract"])
             extract.fe_main()
 
 if __name__ == "__main__":

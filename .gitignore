@@ -1,6 +1,6 @@
-ExtractAI/results
-ExtractAI/__pycache__
-ExtractAI/helper/__pycache__
+PMUXtract/results
+PMUXtract/__pycache__
+PMUXtract/helper/__pycache__
 arch/arm/__pycache__
 Storage/*
 results/*
@@ -10,3 +10,4 @@ __pycache__/
 
 # Local configuration
 config.yaml
+.yaml.example

@@ -7,10 +7,10 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from ExtractAI.algorithms.correlation import CorrelationAnalyzer
-from ExtractAI.algorithms.pca import pca_timeseries_application, pca_feats_application
-from ExtractAI.helper.helper import parse_filename
-from ExtractAI.extractai import feature_extraction
+from PMUXtract.algorithms.correlation import CorrelationAnalyzer
+from PMUXtract.algorithms.pca import pca_timeseries_application, pca_feats_application
+from PMUXtract.helper.helper import parse_filename
+from PMUXtract.pmuxtract import feature_extraction
 
 
 class ReleaseRegressions(unittest.TestCase):
@@ -47,7 +47,7 @@ class ReleaseRegressions(unittest.TestCase):
             return pd.DataFrame()
 
         logger = logging.getLogger("test.feature_pca")
-        with patch("ExtractAI.algorithms.pca.pca_workload_impact_events", side_effect=rank) as mock_rank:
+        with patch("PMUXtract.algorithms.pca.pca_workload_impact_events", side_effect=rank) as mock_rank:
             with self.assertLogs(logger, level="WARNING") as logs:
                 _, variance, _, _ = pca_feats_application(
                     data, [0, 1, 2, 3],
@@ -63,7 +63,7 @@ class ReleaseRegressions(unittest.TestCase):
         names = ["a", "b", "c"]
         solo = pd.DataFrame(np.full((30, 3), 100.0), columns=names)
         interf = pd.DataFrame(100 + random.normal(size=(30, 3)), columns=names)
-        with patch("ExtractAI.algorithms.pca.pca_workload_impact_events") as rank:
+        with patch("PMUXtract.algorithms.pca.pca_workload_impact_events") as rank:
             rank.return_value = pd.DataFrame()
             result, _ = pca_timeseries_application(
                 {"solo": solo, "interf": interf}, names,

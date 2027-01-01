@@ -12,7 +12,7 @@ from sklearn.linear_model import LinearRegression
 
 # Make sure the correct plots import is used in YOUR repo layout.
 try:
-    from ExtractAI.helper import plots
+    from PMUXtract.helper import plots
 except Exception:
     from helper import plots
 

@@ -5,7 +5,7 @@ Paths:
   wrk_dir:
   - examples/clean_basicmath_small
   res_dir: []
-ExtractAI:
+PMUXtract:
   clean_files: false
   use_expanded_feats: false
   normalization_method: None
