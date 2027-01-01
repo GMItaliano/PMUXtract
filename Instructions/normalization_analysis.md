@@ -1,10 +1,10 @@
 # Normalization Method Analysis & Recommendations
 
-This document provides a comprehensive analysis of the three normalization strategies available in ExtractAI, based on empirical evaluation of the Storage dataset results.
+This document provides a comprehensive analysis of the three normalization strategies available in PMUXtract, based on empirical evaluation of the Storage dataset results.
 
 ## 📊 Overview of Normalization Methods
 
-ExtractAI supports three normalization strategies that affect when and how data scaling is applied in the feature extraction pipeline:
+PMUXtract supports three normalization strategies that affect when and how data scaling is applied in the feature extraction pipeline:
 
 1. **"none"**: No scaling applied - preserves original data relationships
 2. **"total"**: Apply RobustScaler before correlation analysis 
@@ -86,7 +86,7 @@ Based on analysis of three benchmarks (basicmath_small, qsort_small, susanc_smal
 
 ### 🏭 Production Systems
 ```yaml
-ExtractAI:
+PMUXtract:
   normalization_method: "total"  # 🏆 RECOMMENDED
   corr_threshold: 0.85           # Optimized threshold  
   corr_method: "spearman"        # Robust correlation method
@@ -95,7 +95,7 @@ ExtractAI:
 
 ### 🔬 Research & Development
 ```yaml
-ExtractAI:
+PMUXtract:
   normalization_method: "total"  # Primary analysis
   # Also run with "none" for comparison
 ```
@@ -103,7 +103,7 @@ ExtractAI:
 
 ### ⚡ Resource-Constrained Environments
 ```yaml
-ExtractAI:
+PMUXtract:
   normalization_method: "none"   # Faster processing
   corr_threshold: 0.90           # Stricter to compensate
 ```
@@ -111,7 +111,7 @@ ExtractAI:
 
 ### 🎯 Interference Detection Focus
 ```yaml
-ExtractAI:
+PMUXtract:
   normalization_method: "total"  # Essential for subtle patterns
   corr_threshold: 0.80           # Relaxed for discovery
   use_expanded_feats: true       # Enhanced feature set
@@ -123,7 +123,7 @@ ExtractAI:
 Based on the analysis, here's the recommended configuration:
 
 ```yaml
-ExtractAI:
+PMUXtract:
   clean_files: true
   use_expanded_feats: false        # Start with basic features
   corr_threshold: 0.85            # Balanced threshold
@@ -320,7 +320,7 @@ The comprehensive empirical analysis across 9 configurations and 3 benchmarks cl
 Based on cross-benchmark analysis:
 
 ```yaml
-ExtractAI:
+PMUXtract:
   normalization_method: "total"        # Consistently best performance
   corr_threshold: 0.85                # Optimal balance validated
   corr_method: "spearman"             # Better than kendall

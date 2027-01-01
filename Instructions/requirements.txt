@@ -1,4 +1,4 @@
-# ExtractAI Framework Dependencies
+# PMUXtract Framework Dependencies
 numpy>=1.25.0
 pandas>=2.1.0
 scipy>=1.11.0

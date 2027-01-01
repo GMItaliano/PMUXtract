@@ -1,12 +1,12 @@
-# ExtractAI Configuration Guide
+# PMUXtract Configuration Guide
 
 ## Quick Setup
 
 ```bash
-git clone https://github.com/GMItaliano/ExtractAI.git
-cd ExtractAI
+git clone https://github.com/GMItaliano/ExtractAI.git PMUXtract
+cd PMUXtract
 pip install -r Instructions/requirements.txt
-python run_extractai.py
+python run_pmuxtract.py
 ```
 
 ## Configuration File
@@ -18,11 +18,11 @@ Framework: True  # Process multiple directories
 DEBUG: False     # Enable debug output
 
 Paths:
-  root_dir: "/path/to/ExtractAI"
+  root_dir: "/path/to/PMUXtract"
   wrk_dir: ["/data/bench1", "/data/bench2"]  # List for multiple benchmarks
   res_dir: ""  # Auto-generated if empty
 
-ExtractAI:
+PMUXtract:
   clean_files: True
   use_expanded_feats: False               # Extended statistical features
   normalization_method: "None"           # "None", "partial", "total"
@@ -48,7 +48,7 @@ ExtractAI:
     pca_threshold: 0.98                   # Variance threshold
     pca_ev_extract: 8                     # Events to extract
 ```
-cd ExtractAI
+cd PMUXtract
 
 # Create a basic config file
 cat > config.yaml << EOF
@@ -58,7 +58,7 @@ Paths:
   wrk_dir: /path/to/your/organized_data
   res_dir: $(pwd)/results
 
-ExtractAI:
+PMUXtract:
   clean_files: True
   corr_threshold: 0.9
   machine_learning:
@@ -99,7 +99,7 @@ Paths:
 
 ### Execution
 ```bash
-python run_extractai.py
+python run_pmuxtract.py
 ```
 Point `wrk_dir` directly to the benchmark directory containing CSV files:
 
@@ -172,7 +172,7 @@ The framework automatically detects and processes various interference types:
 If you have a `config.yaml` file configured:
 
 ```bash
-python run_extractai.py
+python run_pmuxtract.py
 ```
 
 ### Method 2: Direct Execution
@@ -180,7 +180,7 @@ python run_extractai.py
 You can also run the framework directly:
 
 ```bash
-python ExtractAI/extractai.py
+python run_pmuxtract.py
 ```
 
 ### Method 3: Programmatic Usage
@@ -188,7 +188,7 @@ python ExtractAI/extractai.py
 For integration into larger pipelines:
 
 ```python
-from ExtractAI.extractai import feature_extraction
+from PMUXtract.pmuxtract import feature_extraction
 
 # Initialize
 fe = feature_extraction()
@@ -284,7 +284,7 @@ results/
 
 ### High-Performance Analysis
 ```yaml
-ExtractAI:
+PMUXtract:
   corr_threshold: 0.85
   use_expanded_feats: True
   machine_learning:
@@ -299,7 +299,7 @@ ExtractAI:
 
 ### Quick Analysis
 ```yaml
-ExtractAI:
+PMUXtract:
   corr_threshold: 0.90
   use_expanded_feats: False
   machine_learning:
@@ -324,7 +324,7 @@ For detailed normalization analysis, see `normalization_analysis.md`.
 
 ### Large-Scale Analysis
 ```yaml
-ExtractAI:
+PMUXtract:
   clean_files: True             # Always clean for consistency
   corr_threshold: 0.8           # Relaxed for discovery
   normalization_method: "none"  # No scaling for speed
@@ -395,14 +395,14 @@ model_features = data[data['ev_name'].isin(selected_events)]
 
 ```python
 import os
-from ExtractAI.extractai import feature_extraction
+from PMUXtract.pmuxtract import feature_extraction
 
 benchmarks = ['qsort_small', 'basicmath_small', 'susanc_small']
 
 for benchmark in benchmarks:
     paths = {
         "framework": True,
-        "root_dir": "/path/to/ExtractAI",
+        "root_dir": "/path/to/PMUXtract",
         "wrk_dir": f"/path/to/data/{benchmark}",
         "res_dir": f"/path/to/results/{benchmark}"
     }
@@ -416,12 +416,12 @@ for benchmark in benchmarks:
 
 ### Normalization Method Analysis
 
-The `analysis_scripts/` directory provides comprehensive tools for evaluating normalization methods and validating ExtractAI configurations:
+The `analysis_scripts/` directory provides comprehensive tools for evaluating normalization methods and validating PMUXtract configurations:
 
 #### Quick Analysis
 For a rapid overview of normalization methods:
 ```bash
-cd ExtractAI/
+cd PMUXtract/
 python3 Instructions/analysis_scripts/simple_normalization_analysis.py
 ```
 
@@ -462,4 +462,4 @@ The analysis scripts provide data-driven recommendations for:
 
 For detailed methodology and findings, see [normalization_analysis.md](normalization_analysis.md) and [analysis_scripts/README.md](analysis_scripts/README.md).
 
-This completes the comprehensive setup and usage guide for ExtractAI. For additional support, refer to the main README.md or submit issues to the project repository.
+This completes the comprehensive setup and usage guide for PMUXtract. For additional support, refer to the main README.md or submit issues to the project repository.
